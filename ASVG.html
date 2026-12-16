@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SVG 转图片 · 多格式转换器</title>
+    <title>SVG 与图片互转 · 多功能转换器</title>
     <link rel="shortcut icon" type="image/ico" href="img/21.png">
     <style>
         * {
@@ -14,25 +14,29 @@
             background: linear-gradient(145deg, #f6f9fc 0%, #e9f0f5 100%);
             min-height: 100vh;
             margin: 0;
+            padding: 24px 16px;
             display: flex;
-            align-items: center;
             justify-content: center;
-            padding: 20px;
+        }
+        .main-wrap {
+            width: 100%;
+            max-width: 1180px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
         }
         .card {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.88);
             backdrop-filter: blur(4px);
-            border-radius: 40px;
-            padding: 32px 36px;
-            box-shadow: 0 25px 40px -12px rgba(0, 20, 30, 0.35), 0 8px 18px -6px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 1000px;
-            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 36px;
+            padding: 28px 32px;
+            box-shadow: 0 22px 38px -14px rgba(0, 20, 30, 0.3), 0 6px 14px -4px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.7);
         }
-        h1 {
+        .top-head h1 {
             margin: 0 0 8px 0;
-            font-weight: 600;
-            font-size: 2.2rem;
+            font-weight: 700;
+            font-size: 2.1rem;
             letter-spacing: -0.02em;
             color: #0b2b3b;
             display: flex;
@@ -40,10 +44,10 @@
             gap: 12px;
             flex-wrap: wrap;
         }
-        h1 span {
+        .top-head h1 span {
             background: #1a5f7a;
             color: white;
-            font-size: 1.2rem;
+            font-size: 1rem;
             font-weight: 500;
             padding: 4px 14px;
             border-radius: 40px;
@@ -51,45 +55,79 @@
         }
         .subhead {
             color: #2c4e5e;
-            margin-bottom: 24px;
-            font-size: 1rem;
+            font-size: 0.96rem;
             border-left: 4px solid #2c7a9e;
             padding-left: 16px;
-            background: rgba(44, 122, 158, 0.05);
+            background: rgba(44, 122, 158, 0.06);
             border-radius: 0 8px 8px 0;
             line-height: 1.5;
+            margin-bottom: 4px;
+        }
+        .tool-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px 26px;
+            border: 1.5px solid #d4e6f0;
+            box-shadow: 0 10px 24px -12px rgba(20, 70, 95, 0.15);
+        }
+        .tool-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1.5px dashed #d0e2ec;
+        }
+        .tool-header h2 {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #123f52;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .tool-header .badge {
+            background: #e1f0f8;
+            color: #13556e;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 30px;
+            border: 1px solid #b7d8e8;
         }
         .workspace {
             display: flex;
             flex-direction: row;
             flex-wrap: wrap;
-            gap: 30px;
-            margin-top: 10px;
+            gap: 26px;
         }
         .left-panel {
-            flex: 1.2;
-            min-width: 300px;
+            flex: 1.15;
+            min-width: 280px;
         }
         .right-panel {
-            flex: 0.9;
-            min-width: 260px;
+            flex: 0.85;
+            min-width: 250px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
         }
         .panel-title {
             font-weight: 600;
-            font-size: 1.1rem;
+            font-size: 1rem;
             color: #194a5e;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             display: flex;
             align-items: center;
             gap: 8px;
         }
         .drop-area {
-            background: white;
+            background: #fafdff;
             border: 2.5px dashed #b6d2e0;
-            border-radius: 24px;
+            border-radius: 22px;
             padding: 18px 16px;
             transition: all 0.2s;
             cursor: pointer;
@@ -99,7 +137,7 @@
         .drop-area.dragover {
             background: #e3f2fa;
             border-color: #1e7e9e;
-            box-shadow: 0 0 0 4px rgba(30, 126, 158, 0.2);
+            box-shadow: 0 0 0 4px rgba(30, 126, 158, 0.18);
         }
         .drop-area p {
             margin: 6px 0 4px;
@@ -115,48 +153,29 @@
         }
         .flex-row {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             align-items: center;
             flex-wrap: wrap;
         }
-        .example-btn {
-            background: #e1eef6;
-            color: #1b5e7a;
-            padding: 8px 20px;
-            font-size: 0.9rem;
-            border-radius: 40px;
-            border: 1px solid #b2cfdf;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: 0.15s;
-        }
-        .example-btn:hover {
-            background: #d0e4f0;
-        }
-        /* 始终显示的粘贴区 */
         .paste-panel {
             background: #f5faff;
             border-radius: 20px;
-            padding: 16px;
-            margin-bottom: 16px;
+            padding: 14px;
+            margin-bottom: 14px;
             border: 1.5px solid #bdd7e7;
         }
         .paste-panel textarea {
             width: 100%;
-            min-height: 130px;
-            border-radius: 16px;
+            min-height: 110px;
+            border-radius: 14px;
             border: 1.5px solid #bdd7e7;
-            padding: 12px;
+            padding: 10px 12px;
             font-family: 'SF Mono', 'Menlo', monospace;
             font-size: 0.8rem;
             color: #0c3344;
             background: white;
             resize: vertical;
             outline: none;
-            transition: 0.15s;
         }
         .paste-panel textarea:focus {
             border-color: #1e7e9e;
@@ -165,26 +184,27 @@
         .paste-actions {
             display: flex;
             gap: 10px;
-            margin-top: 12px;
+            margin-top: 10px;
             justify-content: flex-end;
+            flex-wrap: wrap;
         }
-        .paste-actions button {
-            width: auto;
-            margin: 0;
-            padding: 10px 22px;
+        .btn-primary, .btn-secondary {
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: 0.15s;
             font-size: 0.9rem;
         }
         .btn-primary {
             background: #1b5e7a;
             border: none;
-            border-radius: 40px;
-            font-weight: 600;
             color: white;
-            cursor: pointer;
+            padding: 10px 20px;
             box-shadow: 0 8px 14px -8px rgba(21, 80, 105, 0.5);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
         }
         .btn-primary:hover {
             background: #0f4a61;
@@ -194,12 +214,7 @@
             background: white;
             color: #1b5e7a;
             border: 1.5px solid #1b5e7a;
-            border-radius: 40px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
+            padding: 9px 16px;
         }
         .btn-secondary:hover {
             background: #e8f2f8;
@@ -213,26 +228,29 @@
             align-items: center;
             min-height: 140px;
             border: 1px solid #d9e6ef;
+            overflow: hidden;
         }
-        .svg-preview svg {
+        .svg-preview svg,
+        .svg-preview img {
             max-width: 100%;
-            max-height: 120px;
+            max-height: 130px;
             width: auto;
             height: auto;
             display: block;
         }
         .control-group {
-            background: white;
-            border-radius: 24px;
-            padding: 18px 20px;
-            box-shadow: 0 6px 14px rgba(0, 20, 30, 0.05);
-            border: 1px solid #d0e2ec;
+            background: #fbfdff;
+            border-radius: 22px;
+            padding: 16px 18px;
+            box-shadow: 0 4px 10px rgba(0, 20, 30, 0.03);
+            border: 1px solid #d6e6f0;
         }
         .row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
+            gap: 10px;
         }
         .row:last-child {
             margin-bottom: 0;
@@ -242,21 +260,20 @@
             color: #1b4b5e;
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.95rem;
+            gap: 6px;
+            font-size: 0.93rem;
         }
         select, input[type="number"] {
             background: #f5faff;
             border: 1.5px solid #bdd7e7;
             border-radius: 40px;
-            padding: 8px 16px;
-            font-size: 0.95rem;
+            padding: 7px 14px;
+            font-size: 0.92rem;
             color: #0c3344;
             font-weight: 500;
             outline: none;
-            transition: 0.15s;
             cursor: pointer;
-            width: 140px;
+            width: 136px;
         }
         select:focus, input[type="number"]:focus {
             border-color: #1e7e9e;
@@ -269,17 +286,16 @@
             opacity: 0.7;
         }
         input[type="range"] {
-            width: 140px;
+            width: 120px;
             accent-color: #1e7e9e;
             height: 6px;
-            border-radius: 10px;
         }
         input[type="color"] {
-            width: 44px;
-            height: 44px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             border: 2px solid white;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.12);
             cursor: pointer;
             padding: 2px;
             background: white;
@@ -287,33 +303,33 @@
         .quality-value {
             font-weight: 600;
             color: #1e7e9e;
-            min-width: 40px;
+            min-width: 36px;
             text-align: right;
+            font-size: 0.9rem;
         }
-        #convertBtn {
+        .convert-btn {
             background: #1b5e7a;
             border: none;
             border-radius: 40px;
-            padding: 14px 22px;
+            padding: 13px 20px;
             font-weight: 600;
-            font-size: 1rem;
+            font-size: 0.98rem;
             color: white;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 8px;
             cursor: pointer;
             transition: all 0.2s ease;
             box-shadow: 0 10px 18px -8px rgba(21, 80, 105, 0.5);
-            letter-spacing: 0.3px;
             width: 100%;
-            margin-top: 8px;
+            margin-top: 4px;
         }
-        #convertBtn:hover {
+        .convert-btn:hover {
             background: #0f4a61;
             transform: translateY(-2px);
         }
-        #convertBtn:disabled {
+        .convert-btn:disabled {
             background: #9bb7c5;
             box-shadow: none;
             transform: none;
@@ -322,37 +338,37 @@
         }
         .download-area {
             background: #e3f0f7;
-            border-radius: 30px;
-            padding: 18px 20px;
+            border-radius: 22px;
+            padding: 14px 16px;
             display: none;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
             border: 1px solid #b8d4e5;
         }
         .format-badge {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             background: #1e7e9e;
             color: white;
-            padding: 4px 12px;
+            padding: 3px 12px;
             border-radius: 40px;
             font-weight: 600;
-            text-transform: uppercase;
         }
         .file-info {
             color: #104052;
             font-weight: 500;
-            font-size: 0.9rem;
+            font-size: 0.86rem;
         }
         .filename {
-            max-width: 180px;
+            max-width: 190px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
             color: #104052;
             font-weight: 600;
+            font-size: 0.9rem;
         }
         .note {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: #527a8c;
             margin-top: 6px;
             text-align: center;
@@ -360,465 +376,655 @@
         .error-msg {
             background: #ffe8e8;
             color: #b13e3e;
-            border-radius: 20px;
-            padding: 10px 18px;
-            font-size: 0.9rem;
-            margin-top: 12px;
+            border-radius: 16px;
+            padding: 9px 14px;
+            font-size: 0.88rem;
+            margin-top: 10px;
             border-left: 4px solid #c75b5b;
             display: none;
         }
         .size-hint {
             font-size: 0.78rem;
             color: #3d7a92;
-            margin-top: 4px;
+            margin-top: 2px;
             padding-left: 4px;
         }
     </style>
 </head>
 <body>
-<div class="card">
-    <h1>
-        🖼️ SVG 转图片
-        <span>JPEG · PNG · GIF · WebP</span>
-    </h1>
-    <div class="subhead">
-        上传 SVG、粘贴代码或加载示例，一键导出高质量图片。支持自定义尺寸、背景色和质量。
-    </div>
+<div class="main-wrap">
 
-    <div class="workspace">
-        <!-- 左侧面板 -->
-        <div class="left-panel">
-            <div class="panel-title">📄 SVG 源文件</div>
-            <div class="drop-area" id="dropArea">
-                <div style="font-size: 1.8rem; margin-bottom: 4px;">📤</div>
-                <p>点击或拖拽 SVG 文件到这里</p>
-                <small>支持 .svg 文件</small>
-                <input type="file" id="fileInput" accept=".svg,image/svg+xml" class="hidden-input">
-            </div>
-
-            <!-- 始终展开的粘贴区 -->
-            <div class="paste-panel">
-                <textarea id="pasteTextarea" placeholder="在此处粘贴 SVG 代码（Ctrl+V）...&#10;&#10;例如：&#10;&lt;svg width=&quot;100&quot; height=&quot;100&quot;&gt;...&lt;/svg&gt;"></textarea>
-                <div class="paste-actions">
-                    <button id="exampleBtn" class="btn-secondary">🎨 加载示例 SVG</button>
-                    <button id="applyPasteBtn" class="btn-primary">✓ 应用粘贴的 SVG</button>
-                </div>
-            </div>
-
-            <div class="svg-preview" id="svgPreview">
-                <span style="color: #6b8b9c; font-size: 0.9rem;">等待 SVG 输入…</span>
-            </div>
-            <div id="errorMsg" class="error-msg"></div>
-        </div>
-
-        <!-- 右侧面板 -->
-        <div class="right-panel">
-            <div class="control-group">
-                <div class="panel-title" style="margin-bottom: 18px;">⚙️ 输出设置</div>
-                <div class="row">
-                    <label>📐 格式</label>
-                    <select id="formatSelect">
-                        <option value="png" selected>PNG (无损)</option>
-                        <option value="jpeg">JPEG (有损)</option>
-                        <option value="webp">WebP (高效)</option>
-                        <option value="gif">GIF (索引色)</option>
-                    </select>
-                </div>
-                <div class="row">
-                    <label>🎨 背景色</label>
-                    <div class="flex-row" style="gap: 8px;">
-                        <input type="color" id="bgColor" value="#ffffff" title="背景色 (用于 JPEG/GIF)">
-                        <span style="font-size:0.8rem; color:#376f85;">用于 JPEG/GIF</span>
-                    </div>
-                </div>
-                <div class="row">
-                    <label>📏 尺寸模式</label>
-                    <select id="sizeModeSelect">
-                        <option value="original" selected>SVG 原始尺寸</option>
-                        <option value="custom">自定义尺寸</option>
-                    </select>
-                </div>
-                <div class="row">
-                    <label>📏 宽度 (px)</label>
-                    <input type="number" id="widthInput" value="800" min="1" max="8192" step="1" style="width:100px;" disabled>
-                </div>
-                <div class="row">
-                    <label>📏 高度 (px)</label>
-                    <input type="number" id="heightInput" value="600" min="1" max="8192" step="1" style="width:100px;" disabled>
-                </div>
-                <div class="size-hint" id="originalSizeHint"></div>
-
-                <div class="row" id="qualityRow">
-                    <label>🔹 质量</label>
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <input type="range" id="qualitySlider" min="0.1" max="1.0" step="0.05" value="0.92">
-                        <span class="quality-value" id="qualityValue">0.92</span>
-                    </div>
-                </div>
-                <div class="note">质量仅对 JPEG/WebP 有效</div>
-            </div>
-
-            <button id="convertBtn" disabled>
-                <span>✨</span> 转换并下载图片
-            </button>
-
-            <div class="download-area" id="downloadArea">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span class="format-badge" id="downloadFormatBadge">PNG</span>
-                    <span class="file-info" id="fileSizeInfo"></span>
-                </div>
-                <div class="filename" id="downloadFilename">image.png</div>
-                <button id="reDownloadBtn" class="btn-secondary" style="justify-content: center; padding: 10px; width: 100%;">⬇️ 再次下载</button>
-            </div>
+    <!-- 顶部总标题 -->
+    <div class="card top-head">
+        <h1>
+            🖼️ SVG 与图片互转
+            <span>JPEG · PNG · GIF · WebP ⇄ SVG</span>
+        </h1>
+        <div class="subhead">
+            同一页面直接支持两种功能：<strong>SVG → JPEG / PNG / GIF / WebP</strong>，以及 <strong>JPEG / PNG / GIF / WebP → SVG</strong>。
         </div>
     </div>
+
+    <!-- 功能一：SVG 转图片 -->
+    <div class="card tool-card">
+        <div class="tool-header">
+            <h2>① SVG 转图片</h2>
+            <span class="badge">SVG → JPEG · PNG · GIF · WebP</span>
+        </div>
+
+        <div class="workspace">
+            <div class="left-panel">
+                <div class="panel-title">📄 SVG 源文件</div>
+                <div class="drop-area" id="s2iDropArea">
+                    <div style="font-size: 1.6rem; margin-bottom: 4px;">📤</div>
+                    <p>点击或拖拽 SVG 文件到这里</p>
+                    <small>支持 .svg 文件</small>
+                    <input type="file" id="s2iFileInput" accept=".svg,image/svg+xml" class="hidden-input">
+                </div>
+
+                <div class="paste-panel">
+                    <textarea id="s2iPasteTextarea" placeholder="在此处粘贴 SVG 代码（Ctrl+V）...&#10;&#10;例如：&#10;&lt;svg width=&quot;100&quot; height=&quot;100&quot;&gt;...&lt;/svg&gt;"></textarea>
+                    <div class="paste-actions">
+                        <button id="s2iApplyPasteBtn" class="btn-primary">✓ 应用粘贴的 SVG</button>
+                    </div>
+                </div>
+
+                <div class="svg-preview" id="s2iPreview">
+                    <span style="color: #6b8b9c; font-size: 0.9rem;">等待 SVG 输入…</span>
+                </div>
+                <div id="s2iError" class="error-msg"></div>
+            </div>
+
+            <div class="right-panel">
+                <div class="control-group">
+                    <div class="panel-title" style="margin-bottom: 14px;">⚙️ 输出设置</div>
+
+                    <div class="row">
+                        <label>📐 格式</label>
+                        <select id="s2iFormat">
+                            <option value="png" selected>PNG (无损)</option>
+                            <option value="jpeg">JPEG (有损)</option>
+                            <option value="webp">WebP (高效)</option>
+                            <option value="gif">GIF (索引色)</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <label>🎨 背景色</label>
+                        <div class="flex-row">
+                            <input type="color" id="s2iBgColor" value="#ffffff">
+                            <span style="font-size:0.78rem; color:#376f85;">用于 JPEG/GIF</span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <label>📏 尺寸模式</label>
+                        <select id="s2iSizeMode">
+                            <option value="original" selected>SVG 原始尺寸</option>
+                            <option value="custom">自定义尺寸</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <label>📏 宽度 (px)</label>
+                        <input type="number" id="s2iWidth" value="800" min="1" max="8192" disabled>
+                    </div>
+                    <div class="row">
+                        <label>📏 高度 (px)</label>
+                        <input type="number" id="s2iHeight" value="600" min="1" max="8192" disabled>
+                    </div>
+                    <div class="size-hint" id="s2iSizeHint"></div>
+
+                    <div class="row" id="s2iQualityRow" style="margin-top: 12px;">
+                        <label>🔹 质量</label>
+                        <div class="flex-row">
+                            <input type="range" id="s2iQuality" min="0.1" max="1.0" step="0.05" value="0.92">
+                            <span class="quality-value" id="s2iQualityVal">0.92</span>
+                        </div>
+                    </div>
+                    <div class="note">质量仅对 JPEG/WebP 有效</div>
+                </div>
+
+                <button id="s2iConvertBtn" class="convert-btn" disabled>
+                    <span>✨</span> 转换并下载图片
+                </button>
+
+                <div class="download-area" id="s2iDownloadArea">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="format-badge" id="s2iFormatBadge">PNG</span>
+                        <span class="file-info" id="s2iFileSize"></span>
+                    </div>
+                    <div class="filename" id="s2iFilename">image.png</div>
+                    <button id="s2iReDownloadBtn" class="btn-secondary" style="width:100%;">⬇️ 再次下载</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 功能二：图片转 SVG -->
+    <div class="card tool-card">
+        <div class="tool-header">
+            <h2>② 图片转 SVG</h2>
+            <span class="badge">JPEG · PNG · GIF · WebP → SVG</span>
+        </div>
+
+        <div class="workspace">
+            <div class="left-panel">
+                <div class="panel-title">🖼️ 图片源文件</div>
+                <div class="drop-area" id="i2sDropArea">
+                    <div style="font-size: 1.6rem; margin-bottom: 4px;">📤</div>
+                    <p>点击或拖拽图片到这里</p>
+                    <small>支持 JPEG / PNG / GIF / WebP</small>
+                    <input type="file" id="i2sFileInput" accept="image/jpeg,image/png,image/gif,image/webp" class="hidden-input">
+                </div>
+
+                <div class="svg-preview" id="i2sPreview">
+                    <span style="color: #6b8b9c; font-size: 0.9rem;">等待图片输入…</span>
+                </div>
+                <div id="i2sError" class="error-msg"></div>
+            </div>
+
+            <div class="right-panel">
+                <div class="control-group">
+                    <div class="panel-title" style="margin-bottom: 14px;">⚙️ 输出设置</div>
+
+                    <div class="row">
+                        <label>📏 尺寸模式</label>
+                        <select id="i2sSizeMode">
+                            <option value="original" selected>图片原始尺寸</option>
+                            <option value="custom">自定义尺寸</option>
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <label>📏 宽度 (px)</label>
+                        <input type="number" id="i2sWidth" value="800" min="1" max="8192" disabled>
+                    </div>
+                    <div class="row">
+                        <label>📏 高度 (px)</label>
+                        <input type="number" id="i2sHeight" value="600" min="1" max="8192" disabled>
+                    </div>
+                    <div class="size-hint" id="i2sSizeHint"></div>
+
+                    <div class="row" style="margin-top: 12px;">
+                        <label>🎨 背景色</label>
+                        <div class="flex-row">
+                            <input type="color" id="i2sBgColor" value="#ffffff">
+                            <span style="font-size:0.78rem; color:#376f85;">用于 SVG 背景</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="i2sConvertBtn" class="convert-btn" disabled>
+                    <span>✨</span> 转换为 SVG 并下载
+                </button>
+
+                <div class="download-area" id="i2sDownloadArea">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="format-badge" id="i2sFormatBadge">SVG</span>
+                        <span class="file-info" id="i2sFileSize"></span>
+                    </div>
+                    <div class="filename" id="i2sFilename">image-to-svg.svg</div>
+                    <button id="i2sReDownloadBtn" class="btn-secondary" style="width:100%;">⬇️ 再次下载</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
-    (function() {
-        const dropArea = document.getElementById('dropArea');
-        const fileInput = document.getElementById('fileInput');
-        const pasteTextarea = document.getElementById('pasteTextarea');
-        const applyPasteBtn = document.getElementById('applyPasteBtn');
-        const exampleBtn = document.getElementById('exampleBtn');
-        const svgPreview = document.getElementById('svgPreview');
-        const errorMsgDiv = document.getElementById('errorMsg');
-        const formatSelect = document.getElementById('formatSelect');
-        const bgColorInput = document.getElementById('bgColor');
-        const sizeModeSelect = document.getElementById('sizeModeSelect');
-        const widthInput = document.getElementById('widthInput');
-        const heightInput = document.getElementById('heightInput');
-        const originalSizeHint = document.getElementById('originalSizeHint');
-        const qualitySlider = document.getElementById('qualitySlider');
-        const qualityValue = document.getElementById('qualityValue');
-        const qualityRow = document.getElementById('qualityRow');
-        const convertBtn = document.getElementById('convertBtn');
-        const downloadArea = document.getElementById('downloadArea');
-        const downloadFormatBadge = document.getElementById('downloadFormatBadge');
-        const downloadFilename = document.getElementById('downloadFilename');
-        const fileSizeInfo = document.getElementById('fileSizeInfo');
-        const reDownloadBtn = document.getElementById('reDownloadBtn');
+(function() {
+    /* =========================================================
+       第一部分：SVG → 图片 (JPEG / PNG / GIF / WebP)
+       ========================================================= */
+    const s2iDropArea = document.getElementById('s2iDropArea');
+    const s2iFileInput = document.getElementById('s2iFileInput');
+    const s2iPasteTextarea = document.getElementById('s2iPasteTextarea');
+    const s2iApplyPasteBtn = document.getElementById('s2iApplyPasteBtn');
+    const s2iPreview = document.getElementById('s2iPreview');
+    const s2iError = document.getElementById('s2iError');
+    const s2iFormat = document.getElementById('s2iFormat');
+    const s2iBgColor = document.getElementById('s2iBgColor');
+    const s2iSizeMode = document.getElementById('s2iSizeMode');
+    const s2iWidth = document.getElementById('s2iWidth');
+    const s2iHeight = document.getElementById('s2iHeight');
+    const s2iSizeHint = document.getElementById('s2iSizeHint');
+    const s2iQualityRow = document.getElementById('s2iQualityRow');
+    const s2iQuality = document.getElementById('s2iQuality');
+    const s2iQualityVal = document.getElementById('s2iQualityVal');
+    const s2iConvertBtn = document.getElementById('s2iConvertBtn');
+    const s2iDownloadArea = document.getElementById('s2iDownloadArea');
+    const s2iFormatBadge = document.getElementById('s2iFormatBadge');
+    const s2iFilename = document.getElementById('s2iFilename');
+    const s2iFileSize = document.getElementById('s2iFileSize');
+    const s2iReDownloadBtn = document.getElementById('s2iReDownloadBtn');
 
-        let currentSvgText = null;
-        let currentSvgWidth = 800;
-        let currentSvgHeight = 600;
-        let lastConvertedBlob = null;
-        let lastConvertedFileName = 'image.png';
+    let currentSvgText = null;
+    let currentSvgWidth = 800;
+    let currentSvgHeight = 600;
+    let s2iLastBlob = null;
+    let s2iLastName = 'image.png';
 
-        // 示例 SVG（用户提供的 280x280）
-        const EXAMPLE_SVG = `<svg width="280" height="280" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g clip-path="url(#clip0_744_3208)">
-<rect width="280" height="280" rx="60.4211" fill="url(#paint0_linear_744_3208)"/>
-<g filter="url(#filter0_f_744_3208)">
-<circle cx="88.2504" cy="244.86" r="98.5668" fill="#32E6B9" fill-opacity="0.4"/>
-</g>
-<g filter="url(#filter1_f_744_3208)">
-<circle cx="223.384" cy="290.328" r="90.0931" fill="#FFE355" fill-opacity="0.49"/>
-</g>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M204.15 6.89352C206.896 4.43111 207.061 4.33611 209.074 4.21524C212.336 3.97692 215.324 5.54248 220.41 10.1729C232.291 20.9692 248.834 43.1654 259.119 62.1205L263.093 69.4768L268.707 72.2672C274.126 75.0055 283.015 80.6198 286.728 83.6308C288.407 85.0191 288.642 85.0483 290.388 84.3692C298.267 81.3008 309.553 85.3675 319.508 94.9178C328.47 103.507 337.052 118.181 340.34 130.429C340.82 132.4 341.458 136.638 341.69 139.794C342.44 150.876 338.886 159.726 332.042 163.733C330.644 164.54 330.551 164.759 330.59 168.245C330.905 184.841 326.432 201.406 317.445 217.561C307.301 235.7 289.238 254.464 264.791 272.142C251.663 281.695 220.604 299.792 206.561 306.145C172.92 321.29 145.952 327.1 122.527 324.23C108.554 322.537 92.7397 317.083 83.3819 310.752C80.9182 309.049 80.5286 308.944 78.6462 309.483C68.6285 312.36 55.5086 306.447 44.3628 294.075C39.9174 289.129 32.743 276.986 30.417 270.488C25.0365 255.281 26.1061 241.558 33.273 233.363C35.1245 231.252 35.1835 231.163 34.7791 227.614C34.1112 221.804 33.808 213.206 34.1131 207.656L34.3541 202.472L26.5713 188.706C14.5194 167.262 6.8648 149.255 3.91152 135.497C2.35249 127.954 2.44923 124.607 4.36401 122.131C5.52945 120.635 9.35191 119.087 13.9599 118.236C25.5602 116.199 50.8596 118.043 79.0059 123.012L81.9295 123.517L88.3537 117.834C99.0194 108.386 106.105 103.089 119.168 94.9439C132.783 86.4254 148.148 79.4181 165.452 73.8693L171.004 72.09L174.054 64.0775C184.981 35.233 196.172 13.9675 204.15 6.89352ZM112.625 154.702C100.275 161.832 94.0999 165.397 89.5627 169.393C71.1894 185.572 64.3228 211.198 72.145 234.396C74.0767 240.125 77.642 246.3 84.7719 258.65C91.9018 270.999 95.4667 277.173 99.4619 281.711C115.641 300.084 141.267 306.95 164.466 299.128C170.194 297.197 176.369 293.631 188.719 286.501L259.76 245.486C272.109 238.356 278.284 234.791 282.821 230.796C301.194 214.617 308.061 188.99 300.239 165.792C298.307 160.063 294.742 153.889 287.612 141.54C280.482 129.19 276.917 123.015 272.922 118.478C256.743 100.104 231.116 93.2378 207.918 101.06C202.19 102.992 196.015 106.557 183.666 113.687L112.625 154.702Z" fill="url(#paint1_linear_744_3208)"/>
-<rect x="119.473" y="204.341" width="28.0633" height="58.2852" rx="14.0316" transform="rotate(-30 119.473 204.341)" fill="white"/>
-<rect x="195.186" y="160.627" width="28.0633" height="58.2852" rx="14.0316" transform="rotate(-30 195.186 160.627)" fill="white"/>
-</g>
-<defs>
-<filter id="filter0_f_744_3208" x="-104.414" y="52.1958" width="385.327" height="385.328" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feGaussianBlur stdDeviation="47.0486" result="effect1_foregroundBlur_744_3208"/>
-</filter>
-<filter id="filter1_f_744_3208" x="56.2884" y="123.233" width="334.191" height="334.192" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feGaussianBlur stdDeviation="38.5013" result="effect1_foregroundBlur_744_3208"/>
-</filter>
-<linearGradient id="paint0_linear_744_3208" x1="140" y1="0" x2="140" y2="280" gradientUnits="userSpaceOnUse">
-<stop stop-color="#0EC8A9"/>
-<stop offset="1" stop-color="#01C886"/>
-</linearGradient>
-<linearGradient id="paint1_linear_744_3208" x1="106.647" y1="62.5482" x2="237.632" y2="289.42" gradientUnits="userSpaceOnUse">
-<stop stop-color="white" stop-opacity="0.8"/>
-<stop offset="0.437689" stop-color="white"/>
-</linearGradient>
-<clipPath id="clip0_744_3208">
-<rect width="280" height="280" rx="60.4211" fill="white"/>
-</clipPath>
-</defs>
+    function s2iShowError(msg) {
+        s2iError.style.display = 'block';
+        s2iError.textContent = msg;
+    }
+    function s2iClearError() {
+        s2iError.style.display = 'none';
+        s2iError.textContent = '';
+    }
+
+    s2iQuality.addEventListener('input', () => {
+        s2iQualityVal.textContent = parseFloat(s2iQuality.value).toFixed(2);
+    });
+
+    function updateS2iQualityVisibility() {
+        const fmt = s2iFormat.value;
+        s2iQualityRow.style.display = (fmt === 'jpeg' || fmt === 'webp') ? 'flex' : 'none';
+    }
+    s2iFormat.addEventListener('change', updateS2iQualityVisibility);
+    updateS2iQualityVisibility();
+
+    function updateS2iSizeUI() {
+        const mode = s2iSizeMode.value;
+        if (mode === 'original') {
+            s2iWidth.disabled = true;
+            s2iHeight.disabled = true;
+            if (currentSvgText) {
+                s2iWidth.value = currentSvgWidth;
+                s2iHeight.value = currentSvgHeight;
+                s2iSizeHint.textContent = `当前 SVG 原始尺寸：${currentSvgWidth} × ${currentSvgHeight} px`;
+            } else {
+                s2iWidth.value = 800;
+                s2iHeight.value = 600;
+                s2iSizeHint.textContent = '等待 SVG 输入以获取原始尺寸';
+            }
+        } else {
+            s2iWidth.disabled = false;
+            s2iHeight.disabled = false;
+            s2iSizeHint.textContent = '';
+            if (!s2iWidth.value || parseInt(s2iWidth.value) <= 0) s2iWidth.value = currentSvgWidth || 800;
+            if (!s2iHeight.value || parseInt(s2iHeight.value) <= 0) s2iHeight.value = currentSvgHeight || 600;
+        }
+    }
+    s2iSizeMode.addEventListener('change', updateS2iSizeUI);
+
+    function parseSvgDimensions(svgText) {
+        try {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(svgText, 'image/svg+xml');
+            const svgEl = doc.querySelector('svg');
+            if (!svgEl) return { width: 800, height: 600 };
+            let w = svgEl.getAttribute('width');
+            let h = svgEl.getAttribute('height');
+            if (w) w = parseFloat(w);
+            if (h) h = parseFloat(h);
+            if (!w || !h || w <= 0 || h <= 0) {
+                const viewBox = svgEl.getAttribute('viewBox');
+                if (viewBox) {
+                    const parts = viewBox.split(/[ ,]+/).map(Number);
+                    if (parts.length === 4) {
+                        w = parts[2];
+                        h = parts[3];
+                    }
+                }
+            }
+            return {
+                width: (w && w > 0) ? Math.round(w) : 800,
+                height: (h && h > 0) ? Math.round(h) : 600
+            };
+        } catch (e) {
+            return { width: 800, height: 600 };
+        }
+    }
+
+    function setSvgContent(svgText) {
+        s2iClearError();
+        if (!svgText || svgText.trim() === '') {
+            s2iPreview.innerHTML = '<span style="color: #6b8b9c; font-size: 0.9rem;">等待 SVG 输入…</span>';
+            currentSvgText = null;
+            s2iConvertBtn.disabled = true;
+            updateS2iSizeUI();
+            return;
+        }
+        if (!svgText.includes('<svg')) {
+            s2iPreview.innerHTML = '<span style="color: #b13e3e;">无效的 SVG 代码</span>';
+            currentSvgText = null;
+            s2iConvertBtn.disabled = true;
+            updateS2iSizeUI();
+            return;
+        }
+        try {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(svgText, 'image/svg+xml');
+            const svgEl = doc.querySelector('svg');
+            if (!svgEl) throw new Error('未找到 <svg> 根元素');
+
+            const cloneSvg = svgEl.cloneNode(true);
+            cloneSvg.querySelectorAll('script').forEach(s => s.remove());
+            cloneSvg.querySelectorAll('*').forEach(el => {
+                for (const attr of el.attributes) {
+                    if (attr.name.startsWith('on')) el.removeAttribute(attr.name);
+                }
+            });
+            const serializer = new XMLSerializer();
+            const safeSvg = serializer.serializeToString(cloneSvg);
+            s2iPreview.innerHTML = safeSvg;
+            currentSvgText = safeSvg;
+
+            const dims = parseSvgDimensions(safeSvg);
+            currentSvgWidth = dims.width;
+            currentSvgHeight = dims.height;
+
+            if (s2iSizeMode.value === 'original') {
+                s2iWidth.value = currentSvgWidth;
+                s2iHeight.value = currentSvgHeight;
+            }
+            updateS2iSizeUI();
+            s2iConvertBtn.disabled = false;
+        } catch (e) {
+            s2iPreview.innerHTML = `<span style="color: #b13e3e;">解析失败: ${e.message}</span>`;
+            currentSvgText = null;
+            s2iConvertBtn.disabled = true;
+            updateS2iSizeUI();
+        }
+    }
+
+    function handleSvgFile(file) {
+        if (!file) return;
+        if (!file.name.endsWith('.svg') && file.type !== 'image/svg+xml') {
+            s2iShowError('请选择 SVG 文件');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => setSvgContent(e.target.result);
+        reader.onerror = () => s2iShowError('读取文件失败');
+        reader.readAsText(file);
+    }
+
+    s2iDropArea.addEventListener('click', () => s2iFileInput.click());
+    s2iFileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) handleSvgFile(e.target.files[0]);
+        s2iFileInput.value = '';
+    });
+    s2iDropArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        s2iDropArea.classList.add('dragover');
+    });
+    s2iDropArea.addEventListener('dragleave', () => s2iDropArea.classList.remove('dragover'));
+    s2iDropArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        s2iDropArea.classList.remove('dragover');
+        if (e.dataTransfer.files.length > 0) handleSvgFile(e.dataTransfer.files[0]);
+    });
+
+    s2iApplyPasteBtn.addEventListener('click', () => {
+        const text = s2iPasteTextarea.value.trim();
+        if (!text) {
+            s2iShowError('请先在文本域中粘贴 SVG 代码');
+            return;
+        }
+        setSvgContent(text);
+    });
+
+    function triggerDownload(blob, filename) {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    async function convertSvgToImage() {
+        if (!currentSvgText) {
+            s2iShowError('没有可用的 SVG 内容');
+            return;
+        }
+        const format = s2iFormat.value;
+        const mimeMap = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
+        const mimeType = mimeMap[format];
+        const bgColor = s2iBgColor.value;
+        const quality = parseFloat(s2iQuality.value);
+
+        let width, height;
+        if (s2iSizeMode.value === 'original') {
+            width = currentSvgWidth;
+            height = currentSvgHeight;
+        } else {
+            width = parseInt(s2iWidth.value, 10);
+            height = parseInt(s2iHeight.value, 10);
+            if (!width || width <= 0 || !height || height <= 0) {
+                s2iShowError('请输入有效的宽度和高度（1~8192）');
+                return;
+            }
+            if (width > 8192 || height > 8192) {
+                s2iShowError('宽度/高度不能超过 8192px');
+                return;
+            }
+        }
+
+        s2iConvertBtn.disabled = true;
+        s2iConvertBtn.innerHTML = '<span>⏳</span> 转换中…';
+
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            if (format === 'jpeg' || format === 'gif') {
+                ctx.fillStyle = bgColor;
+                ctx.fillRect(0, 0, width, height);
+            } else {
+                ctx.clearRect(0, 0, width, height);
+            }
+
+            const svgBlob = new Blob([currentSvgText], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+
+            await new Promise((resolve, reject) => {
+                img.onload = () => { URL.revokeObjectURL(url); resolve(); };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('SVG 图片加载失败')); };
+                img.src = url;
+            });
+
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const blob = await new Promise((resolve) => {
+                canvas.toBlob((b) => resolve(b), mimeType, (format === 'jpeg' || format === 'webp') ? quality : undefined);
+            });
+            if (!blob) throw new Error('生成图片失败');
+
+            s2iLastBlob = blob;
+            s2iLastName = `svg-to-image.${format === 'jpeg' ? 'jpg' : format}`;
+
+            s2iFormatBadge.textContent = format.toUpperCase();
+            s2iFilename.textContent = s2iLastName;
+            s2iFileSize.textContent = `${(blob.size / 1024).toFixed(1)} KB`;
+            s2iDownloadArea.style.display = 'flex';
+
+            triggerDownload(blob, s2iLastName);
+            s2iClearError();
+        } catch (err) {
+            s2iShowError(`转换失败: ${err.message}`);
+        } finally {
+            s2iConvertBtn.disabled = false;
+            s2iConvertBtn.innerHTML = '<span>✨</span> 转换并下载图片';
+        }
+    }
+
+    s2iConvertBtn.addEventListener('click', convertSvgToImage);
+    s2iReDownloadBtn.addEventListener('click', () => {
+        if (s2iLastBlob) triggerDownload(s2iLastBlob, s2iLastName);
+    });
+
+    /* =========================================================
+       第二部分：图片 → SVG (JPEG / PNG / GIF / WebP → SVG)
+       ========================================================= */
+    const i2sDropArea = document.getElementById('i2sDropArea');
+    const i2sFileInput = document.getElementById('i2sFileInput');
+    const i2sPreview = document.getElementById('i2sPreview');
+    const i2sError = document.getElementById('i2sError');
+    const i2sSizeMode = document.getElementById('i2sSizeMode');
+    const i2sWidth = document.getElementById('i2sWidth');
+    const i2sHeight = document.getElementById('i2sHeight');
+    const i2sSizeHint = document.getElementById('i2sSizeHint');
+    const i2sBgColor = document.getElementById('i2sBgColor');
+    const i2sConvertBtn = document.getElementById('i2sConvertBtn');
+    const i2sDownloadArea = document.getElementById('i2sDownloadArea');
+    const i2sFormatBadge = document.getElementById('i2sFormatBadge');
+    const i2sFilename = document.getElementById('i2sFilename');
+    const i2sFileSize = document.getElementById('i2sFileSize');
+    const i2sReDownloadBtn = document.getElementById('i2sReDownloadBtn');
+
+    let currentImageDataUrl = null;
+    let currentImageWidth = 0;
+    let currentImageHeight = 0;
+    let i2sLastBlob = null;
+    let i2sLastName = 'image-to-svg.svg';
+
+    function i2sShowError(msg) {
+        i2sError.style.display = 'block';
+        i2sError.textContent = msg;
+    }
+    function i2sClearError() {
+        i2sError.style.display = 'none';
+        i2sError.textContent = '';
+    }
+
+    function updateI2sSizeUI() {
+        const mode = i2sSizeMode.value;
+        if (mode === 'original') {
+            i2sWidth.disabled = true;
+            i2sHeight.disabled = true;
+            if (currentImageDataUrl) {
+                i2sWidth.value = currentImageWidth;
+                i2sHeight.value = currentImageHeight;
+                i2sSizeHint.textContent = `当前图片原始尺寸：${currentImageWidth} × ${currentImageHeight} px`;
+            } else {
+                i2sWidth.value = 800;
+                i2sHeight.value = 600;
+                i2sSizeHint.textContent = '等待图片输入以获取原始尺寸';
+            }
+        } else {
+            i2sWidth.disabled = false;
+            i2sHeight.disabled = false;
+            i2sSizeHint.textContent = '';
+            if (!i2sWidth.value || parseInt(i2sWidth.value) <= 0) i2sWidth.value = currentImageWidth || 800;
+            if (!i2sHeight.value || parseInt(i2sHeight.value) <= 0) i2sHeight.value = currentImageHeight || 600;
+        }
+    }
+    i2sSizeMode.addEventListener('change', updateI2sSizeUI);
+
+    function handleImageFile(file) {
+        if (!file) return;
+        const okTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        if (!okTypes.includes(file.type)) {
+            i2sShowError('请选择 JPEG / PNG / GIF / WebP 图片');
+            return;
+        }
+        i2sClearError();
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const dataUrl = e.target.result;
+            const img = new Image();
+            img.onload = () => {
+                currentImageDataUrl = dataUrl;
+                currentImageWidth = img.naturalWidth;
+                currentImageHeight = img.naturalHeight;
+
+                i2sPreview.innerHTML = '';
+                const previewImg = document.createElement('img');
+                previewImg.src = dataUrl;
+                previewImg.alt = '图片预览';
+                i2sPreview.appendChild(previewImg);
+
+                if (i2sSizeMode.value === 'original') {
+                    i2sWidth.value = currentImageWidth;
+                    i2sHeight.value = currentImageHeight;
+                }
+                updateI2sSizeUI();
+                i2sConvertBtn.disabled = false;
+            };
+            img.onerror = () => i2sShowError('图片加载失败');
+            img.src = dataUrl;
+        };
+        reader.onerror = () => i2sShowError('读取文件失败');
+        reader.readAsDataURL(file);
+    }
+
+    i2sDropArea.addEventListener('click', () => i2sFileInput.click());
+    i2sFileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) handleImageFile(e.target.files[0]);
+        i2sFileInput.value = '';
+    });
+    i2sDropArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        i2sDropArea.classList.add('dragover');
+    });
+    i2sDropArea.addEventListener('dragleave', () => i2sDropArea.classList.remove('dragover'));
+    i2sDropArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        i2sDropArea.classList.remove('dragover');
+        if (e.dataTransfer.files.length > 0) handleImageFile(e.dataTransfer.files[0]);
+    });
+
+    function convertImageToSvg() {
+        if (!currentImageDataUrl) {
+            i2sShowError('请先上传图片');
+            return;
+        }
+
+        let width, height;
+        if (i2sSizeMode.value === 'original') {
+            width = currentImageWidth;
+            height = currentImageHeight;
+        } else {
+            width = parseInt(i2sWidth.value, 10);
+            height = parseInt(i2sHeight.value, 10);
+            if (!width || width <= 0 || !height || height <= 0) {
+                i2sShowError('请输入有效的宽度和高度');
+                return;
+            }
+            if (width > 8192 || height > 8192) {
+                i2sShowError('宽度/高度不能超过 8192px');
+                return;
+            }
+        }
+
+        const bg = i2sBgColor.value;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <rect width="100%" height="100%" fill="${bg}"/>
+  <image href="${currentImageDataUrl}" x="0" y="0" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet"/>
 </svg>`;
 
-        // 质量滑块
-        qualitySlider.addEventListener('input', () => {
-            qualityValue.textContent = parseFloat(qualitySlider.value).toFixed(2);
-        });
+        const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        i2sLastBlob = blob;
+        i2sLastName = 'image-to-svg.svg';
 
-        function updateQualityVisibility() {
-            const fmt = formatSelect.value;
-            qualityRow.style.display = (fmt === 'jpeg' || fmt === 'webp') ? 'flex' : 'none';
-        }
-        formatSelect.addEventListener('change', updateQualityVisibility);
-        updateQualityVisibility();
+        i2sFormatBadge.textContent = 'SVG';
+        i2sFilename.textContent = i2sLastName;
+        i2sFileSize.textContent = `${(blob.size / 1024).toFixed(1)} KB`;
+        i2sDownloadArea.style.display = 'flex';
 
-        // 尺寸模式
-        function updateSizeModeUI() {
-            const mode = sizeModeSelect.value;
-            if (mode === 'original') {
-                widthInput.disabled = true;
-                heightInput.disabled = true;
-                if (currentSvgText) {
-                    widthInput.value = currentSvgWidth;
-                    heightInput.value = currentSvgHeight;
-                    originalSizeHint.textContent = `当前 SVG 原始尺寸：${currentSvgWidth} × ${currentSvgHeight} px`;
-                } else {
-                    widthInput.value = 800;
-                    heightInput.value = 600;
-                    originalSizeHint.textContent = '等待 SVG 输入以获取原始尺寸';
-                }
-            } else {
-                widthInput.disabled = false;
-                heightInput.disabled = false;
-                originalSizeHint.textContent = '';
-                if (!widthInput.value || parseInt(widthInput.value) <= 0) widthInput.value = currentSvgWidth || 800;
-                if (!heightInput.value || parseInt(heightInput.value) <= 0) heightInput.value = currentSvgHeight || 600;
-            }
-        }
-        sizeModeSelect.addEventListener('change', updateSizeModeUI);
+        triggerDownload(blob, i2sLastName);
+        i2sClearError();
+    }
 
-        function parseSvgDimensions(svgText) {
-            try {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(svgText, 'image/svg+xml');
-                const svgEl = doc.querySelector('svg');
-                if (!svgEl) return { width: 800, height: 600 };
-                let w = svgEl.getAttribute('width');
-                let h = svgEl.getAttribute('height');
-                if (w) w = parseFloat(w);
-                if (h) h = parseFloat(h);
-                if (!w || !h || w <= 0 || h <= 0) {
-                    const viewBox = svgEl.getAttribute('viewBox');
-                    if (viewBox) {
-                        const parts = viewBox.split(/[ ,]+/).map(Number);
-                        if (parts.length === 4) {
-                            w = parts[2];
-                            h = parts[3];
-                        }
-                    }
-                }
-                return {
-                    width: (w && w > 0) ? Math.round(w) : 800,
-                    height: (h && h > 0) ? Math.round(h) : 600
-                };
-            } catch (e) {
-                return { width: 800, height: 600 };
-            }
-        }
+    i2sConvertBtn.addEventListener('click', convertImageToSvg);
+    i2sReDownloadBtn.addEventListener('click', () => {
+        if (i2sLastBlob) triggerDownload(i2sLastBlob, i2sLastName);
+    });
 
-        function showError(msg) {
-            errorMsgDiv.style.display = 'block';
-            errorMsgDiv.textContent = msg;
-        }
-        function clearError() {
-            errorMsgDiv.style.display = 'none';
-            errorMsgDiv.textContent = '';
-        }
-
-        function setSvgContent(svgText) {
-            clearError();
-            if (!svgText || svgText.trim() === '') {
-                svgPreview.innerHTML = '<span style="color: #6b8b9c; font-size: 0.9rem;">等待 SVG 输入…</span>';
-                currentSvgText = null;
-                convertBtn.disabled = true;
-                updateSizeModeUI();
-                return;
-            }
-            if (!svgText.includes('<svg')) {
-                svgPreview.innerHTML = '<span style="color: #b13e3e;">无效的 SVG 代码</span>';
-                currentSvgText = null;
-                convertBtn.disabled = true;
-                updateSizeModeUI();
-                return;
-            }
-            try {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(svgText, 'image/svg+xml');
-                const svgEl = doc.querySelector('svg');
-                if (!svgEl) throw new Error('未找到 <svg> 根元素');
-
-                const cloneSvg = svgEl.cloneNode(true);
-                cloneSvg.querySelectorAll('script').forEach(s => s.remove());
-                cloneSvg.querySelectorAll('*').forEach(el => {
-                    for (const attr of el.attributes) {
-                        if (attr.name.startsWith('on')) el.removeAttribute(attr.name);
-                    }
-                });
-                const serializer = new XMLSerializer();
-                const safeSvg = serializer.serializeToString(cloneSvg);
-                svgPreview.innerHTML = safeSvg;
-                currentSvgText = safeSvg;
-
-                const dims = parseSvgDimensions(safeSvg);
-                currentSvgWidth = dims.width;
-                currentSvgHeight = dims.height;
-
-                if (sizeModeSelect.value === 'original') {
-                    widthInput.value = currentSvgWidth;
-                    heightInput.value = currentSvgHeight;
-                } else {
-                    if (!widthInput.value || parseInt(widthInput.value) <= 0) widthInput.value = currentSvgWidth;
-                    if (!heightInput.value || parseInt(heightInput.value) <= 0) heightInput.value = currentSvgHeight;
-                }
-                updateSizeModeUI();
-                convertBtn.disabled = false;
-            } catch (e) {
-                svgPreview.innerHTML = `<span style="color: #b13e3e;">解析失败: ${e.message}</span>`;
-                currentSvgText = null;
-                convertBtn.disabled = true;
-                updateSizeModeUI();
-            }
-        }
-
-        function handleFile(file) {
-            if (!file) return;
-            if (!file.name.endsWith('.svg') && file.type !== 'image/svg+xml') {
-                showError('请选择 SVG 文件');
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = (e) => setSvgContent(e.target.result);
-            reader.onerror = () => showError('读取文件失败');
-            reader.readAsText(file);
-        }
-
-        // 文件拖拽/点击
-        dropArea.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) handleFile(e.target.files[0]);
-            fileInput.value = '';
-        });
-        dropArea.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropArea.classList.add('dragover');
-        });
-        dropArea.addEventListener('dragleave', () => dropArea.classList.remove('dragover'));
-        dropArea.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropArea.classList.remove('dragover');
-            if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
-        });
-
-        // 应用粘贴区代码
-        applyPasteBtn.addEventListener('click', () => {
-            const text = pasteTextarea.value.trim();
-            if (!text) {
-                showError('请先在文本域中粘贴 SVG 代码');
-                return;
-            }
-            setSvgContent(text);
-        });
-
-        // 加载示例
-        exampleBtn.addEventListener('click', () => {
-            pasteTextarea.value = EXAMPLE_SVG;
-            setSvgContent(EXAMPLE_SVG);
-        });
-
-        // 转换
-        async function convertSvgToImage() {
-            if (!currentSvgText) {
-                showError('没有可用的 SVG 内容');
-                return;
-            }
-            const format = formatSelect.value;
-            const mimeMap = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
-            const mimeType = mimeMap[format];
-            const bgColor = bgColorInput.value;
-            const quality = parseFloat(qualitySlider.value);
-
-            let width, height;
-            if (sizeModeSelect.value === 'original') {
-                width = currentSvgWidth;
-                height = currentSvgHeight;
-            } else {
-                width = parseInt(widthInput.value, 10);
-                height = parseInt(heightInput.value, 10);
-                if (!width || width <= 0 || !height || height <= 0) {
-                    showError('请输入有效的宽度和高度（1~8192）');
-                    return;
-                }
-                if (width > 8192 || height > 8192) {
-                    showError('宽度/高度不能超过 8192px');
-                    return;
-                }
-            }
-
-            convertBtn.disabled = true;
-            convertBtn.innerHTML = '<span>⏳</span> 转换中…';
-
-            try {
-                const canvas = document.createElement('canvas');
-                canvas.width = width;
-                canvas.height = height;
-                const ctx = canvas.getContext('2d');
-
-                const shouldFillBg = (format === 'jpeg' || format === 'gif');
-                if (shouldFillBg) {
-                    ctx.fillStyle = bgColor;
-                    ctx.fillRect(0, 0, width, height);
-                } else {
-                    ctx.clearRect(0, 0, width, height);
-                }
-
-                const svgBlob = new Blob([currentSvgText], { type: 'image/svg+xml;charset=utf-8' });
-                const url = URL.createObjectURL(svgBlob);
-                const img = new Image();
-                img.crossOrigin = 'Anonymous';
-
-                await new Promise((resolve, reject) => {
-                    img.onload = () => { URL.revokeObjectURL(url); resolve(); };
-                    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('SVG 图片加载失败')); };
-                    img.src = url;
-                });
-
-                ctx.drawImage(img, 0, 0, width, height);
-
-                const blob = await new Promise((resolve) => {
-                    canvas.toBlob((b) => resolve(b), mimeType, (format === 'jpeg' || format === 'webp') ? quality : undefined);
-                });
-                if (!blob) throw new Error('生成图片失败');
-
-                lastConvertedBlob = blob;
-                lastConvertedFileName = `svg-to-image.${format === 'jpeg' ? 'jpg' : format}`;
-
-                downloadFormatBadge.textContent = format.toUpperCase();
-                downloadFilename.textContent = lastConvertedFileName;
-                fileSizeInfo.textContent = `${(blob.size / 1024).toFixed(1)} KB`;
-                downloadArea.style.display = 'flex';
-
-                triggerDownload(blob, lastConvertedFileName);
-                clearError();
-            } catch (err) {
-                console.error(err);
-                showError(`转换失败: ${err.message}`);
-            } finally {
-                convertBtn.disabled = false;
-                convertBtn.innerHTML = '<span>✨</span> 转换并下载图片';
-            }
-        }
-
-        function triggerDownload(blob, filename) {
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = filename;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-        }
-
-        convertBtn.addEventListener('click', convertSvgToImage);
-        reDownloadBtn.addEventListener('click', () => {
-            if (lastConvertedBlob) triggerDownload(lastConvertedBlob, lastConvertedFileName);
-        });
-
-        updateSizeModeUI();
-    })();
+    // 初始化
+    updateS2iSizeUI();
+    updateI2sSizeUI();
+})();
 </script>
 </body>
 </html>
