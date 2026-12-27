@@ -1,0 +1,224 @@
+{
+    "records": [
+        {
+            "id": 1,
+            "platform": "腾讯视频",
+            "title": "斗罗大陆Ⅱ绝世唐门",
+            "current_ep": 159,
+            "total_ep": 1000,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc00200xf3rir61765800042239/0",
+            "link": "https://v.qq.com/x/cover/mzc00200xf3rir6/i0046sewh4r.html",
+            "update_date": "2026-05-12 04:11:03"
+        },
+        {
+            "id": 2,
+            "platform": "腾讯视频",
+            "title": "神印王座",
+            "current_ep": 208,
+            "total_ep": 208,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc002007j7p5hn1776850944831/0",
+            "link": "https://v.qq.com/x/cover/mzc002007j7p5hn/k0042sids9q.html",
+            "update_date": "2026-05-12 04:06:23"
+        },
+        {
+            "id": 3,
+            "platform": "腾讯视频",
+            "title": "凡人修仙传",
+            "current_ep": 176,
+            "total_ep": 500,
+            "cover": "https://img.alicdn.com/O1CN013FAopn2DbE01JqzAh_!!2211979668627-2-taojianghu_pic_upload.png",
+            "link": "",
+            "update_date": "2026-05-12 04:35:30"
+        },
+        {
+            "id": 4,
+            "platform": "腾讯视频",
+            "title": "吞噬星空",
+            "current_ep": 105,
+            "total_ep": 260,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/324olz7ilvo2j5f1754528590932/0",
+            "link": "https://v.qq.com/x/cover/324olz7ilvo2j5f/i00350r6rf4.html",
+            "update_date": "2026-05-12 04:40:45"
+        },
+        {
+            "id": 5,
+            "platform": "腾讯视频",
+            "title": "仙逆",
+            "current_ep": 172,
+            "total_ep": 500,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc00200aaogpgh1766914172519/0",
+            "link": "https://v.qq.com/x/cover/mzc00200aaogpgh/r0047gdjpw6.html",
+            "update_date": "2026-12-27 15:37:06"
+        },
+        {
+            "id": 6,
+            "platform": "腾讯视频",
+            "title": "完美世界",
+            "current_ep": 276,
+            "total_ep": 286,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mcv8hkc8zk8lnov1773122064031/0",
+            "link": "https://v.qq.com/x/cover/mcv8hkc8zk8lnov/x0036x5qqsr.html",
+            "update_date": "2026-07-03 15:09:22"
+        },
+        {
+            "id": 7,
+            "platform": "腾讯视频",
+            "title": "遮天",
+            "current_ep": 162,
+            "total_ep": 208,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc00200n53vkqc1775725736612/0",
+            "link": "https://v.qq.com/x/cover/mzc00200n53vkqc/v0046otbtmj.html",
+            "update_date": "2026-05-16 03:28:01"
+        },
+        {
+            "id": 8,
+            "platform": "腾讯视频",
+            "title": "武神主宰",
+            "current_ep": 285,
+            "total_ep": 720,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/7q544xyrava3vxf1754529632137/0",
+            "link": "https://v.qq.com/x/cover/7q544xyrava3vxf/p0033468jnx.html",
+            "update_date": "2026-05-12 05:04:24"
+        },
+        {
+            "id": 9,
+            "platform": "腾讯视频",
+            "title": "逆天至尊",
+            "current_ep": 133,
+            "total_ep": 580,
+            "cover": "https://puui.qpic.cn/vcover_vt_pic/0/mzc00200azkttu21691465661315/0",
+            "link": "https://v.qq.com/x/cover/mzc00200azkttu2/p0039i722ws.html",
+            "update_date": "2026-05-12 05:09:42"
+        },
+        {
+            "id": 10,
+            "platform": "腾讯视频",
+            "title": "炼气十万年",
+            "current_ep": 78,
+            "total_ep": 360,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc002006n62s111722876274238/0",
+            "link": "https://v.qq.com/x/cover/mzc002006n62s11/e0045s2g2eg.html",
+            "update_date": "2026-05-12 05:47:14"
+        },
+        {
+            "id": 11,
+            "platform": "腾讯视频",
+            "title": "无上神帝",
+            "current_ep": 196,
+            "total_ep": 632,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc00200ilydv1a1739245291540/0",
+            "link": "https://v.qq.com/x/cover/mzc00200ilydv1a/x0033pef1cg.html",
+            "update_date": "2026-05-12 18:47:02"
+        },
+        {
+            "id": 12,
+            "platform": "腾讯视频",
+            "title": "妖神记",
+            "current_ep": 432,
+            "total_ep": 432,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/yl6lapwmmx5ivew1754529469132/0",
+            "link": "https://v.qq.com/x/cover/yl6lapwmmx5ivew/m0501m4tc0q.html",
+            "update_date": "2026-05-12 04:07:35"
+        },
+        {
+            "id": 13,
+            "platform": "腾讯视频",
+            "title": "灵剑尊",
+            "current_ep": 375,
+            "total_ep": 660,
+            "cover": "https://puui.qpic.cn/vcover_vt_pic/0/2w2legt0g8z26al1691461288646/0",
+            "link": "https://v.qq.com/x/cover/2w2legt0g8z26al/u00296p6t50.html",
+            "update_date": "2026-08-24 22:19:17"
+        },
+        {
+            "id": 14,
+            "platform": "腾讯视频",
+            "title": "万界仙踪",
+            "current_ep": 190,
+            "total_ep": 464,
+            "cover": "http://puui.qpic.cn/vcover_vt_pic/0/5cuf8ahvxvm25871624273202279/0",
+            "link": "https://v.qq.com/x/cover/5cuf8ahvxvm2587/a060922tbc6.html",
+            "update_date": "2026-05-12 23:28:43"
+        },
+        {
+            "id": 15,
+            "platform": "腾讯视频",
+            "title": "绝世武魂",
+            "current_ep": 230,
+            "total_ep": 440,
+            "cover": "https://puui.qpic.cn/vcover_vt_pic/0/mzc00200no18bci1691465021774/0",
+            "link": "https://v.qq.com/x/cover/mzc00200no18bci/x0034cvvqvj.html",
+            "update_date": "2026-05-12 19:08:49"
+        },
+        {
+            "id": 16,
+            "platform": "腾讯视频",
+            "title": "万界独尊",
+            "current_ep": 133,
+            "total_ep": 498,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc00200cu8uq8c1754529872824/0",
+            "link": "https://v.qq.com/x/cover/mzc00200cu8uq8c/s0036hj72rn.html",
+            "update_date": "2026-05-12 19:12:02"
+        },
+        {
+            "id": 17,
+            "platform": "腾讯视频",
+            "title": "万古神话",
+            "current_ep": 50,
+            "total_ep": 280,
+            "cover": "https://img.alicdn.com/O1CN01xHktvu2DbE01BgLBp_!!2211979668627-2-taojianghu_pic_upload.png",
+            "link": "",
+            "update_date": "2026-05-12 19:38:11"
+        },
+        {
+            "id": 18,
+            "platform": "腾讯视频",
+            "title": "仙武传",
+            "current_ep": 52,
+            "total_ep": 500,
+            "cover": "https://img.alicdn.com/O1CN01z5QnOv2DbE00wL8ET_!!2211979668627-2-taojianghu_pic_upload.png",
+            "link": "",
+            "update_date": "2026-05-12 19:39:38"
+        },
+        {
+            "id": 19,
+            "platform": "腾讯视频",
+            "title": "师兄啊师兄",
+            "current_ep": 135,
+            "total_ep": 500,
+            "cover": "https://img.alicdn.com/O1CN01n2YVky2DbE01j8Ygl_!!2211979668627-2-taojianghu_pic_upload.png",
+            "link": "",
+            "update_date": "2026-05-12 23:22:50"
+        },
+        {
+            "id": 20,
+            "platform": "腾讯视频",
+            "title": "名侦探柯南",
+            "current_ep": 100,
+            "total_ep": 10000,
+            "cover": "https://puui.qpic.cn/vcover_vt_pic/0/hzgtnf6tbvfekfv1555149409/0",
+            "link": "https://v.qq.com/x/cover/hzgtnf6tbvfekfv/g0014r3khdw.html",
+            "update_date": "2026-12-27 16:01:09"
+        },
+        {
+            "id": 21,
+            "platform": "腾讯视频",
+            "title": "牧神记",
+            "current_ep": 91,
+            "total_ep": 500,
+            "cover": "https://img.alicdn.com/O1CN015o2P1D2DbE0q5caxo_!!2211979668627-2-taojianghu_pic_upload.png",
+            "link": "https://www.bilibili.com/bangumi/play/ep1524250",
+            "update_date": "2026-07-14 18:49:58"
+        },
+        {
+            "id": 22,
+            "platform": "腾讯视频",
+            "title": "斗罗大陆",
+            "current_ep": 265,
+            "total_ep": 265,
+            "cover": "http://puui.qpic.cn/vcover_vt_pic/0/m441e3rjq9kwpsc1607693898908/0",
+            "link": "https://v.qq.com/x/cover/m441e3rjq9kwpsc/k4101tc95eb.html",
+            "update_date": "2026-07-14 16:03:05"
+        }
+    ]
+}
