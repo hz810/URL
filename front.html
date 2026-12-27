@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="referrer" content="no-referrer">
+    <meta name="referrer" content="never">
+    <title>进度笔记</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: #141414f0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 1px 20px 40px;
+            color: #0f172a;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6, #a855f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .header h1:active { opacity: 0.7; }
+
+        .cards-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+        .movie-card {
+            background: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            position: relative;
+        }
+        .movie-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.1); }
+        .poster {
+            position: relative;
+            width: 100%;
+            height: 240px;
+            background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+        .poster .no-cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; opacity: 0.45; }
+        .card-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 2; }
+        .card-actions button {
+            border: none;
+            background: rgba(15, 23, 42, 0.68);
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 0.78rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-actions button:hover { background: #3b82f6; }
+        .card-actions button.del:hover { background: #ef4444; }
+        .info { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+        .title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: -7px; }
+        .title-wrapper { cursor: pointer; display: inline-block; border-radius: 12px; }
+        .title { font-size: 1rem; font-weight: 700; color: #0f172a; line-height: 1.4; border-bottom: 1px dashed #cbd5e1; }
+        .title-wrapper:active { background: rgba(59, 130, 246, 0.1); }
+        .badge-done { display: inline-block; font-size: 0.62rem; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 30px; font-weight: 600; }
+        .progress-section { margin: 4px 0; }
+        .progress-bar-bg { background: #e2e8f0; border-radius: 20px; height: 6px; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, #3b82f6, #8b5cf6); width: 0%; height: 100%; border-radius: 20px; }
+        .progress-fill.done { background: linear-gradient(90deg, #22c55e, #16a34a); }
+        .ep-text { font-size: 0.7rem; color: #475569; display: flex; justify-content: space-between; margin-top: 6px; }
+        .ep-text strong { color: #3b82f6; }
+        .update-row { display: flex; gap: 8px; margin-top: -4px; }
+        .update-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 10px;
+            border: 1px solid #0f172a;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            background: #0f172a;
+            color: #ffffff;
+            text-align: center;
+            outline: none;
+        }
+        .update-row input::placeholder { color: #94a3b8; }
+        .update-row input:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+        .update-row button {
+            background: #3b82f6;
+            border: none;
+            padding: 0 16px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+        .update-row button:active { background: #2563eb; }
+        .empty-state { grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: rgba(255, 255, 255, 0.7); border-radius: 48px; color: #64748b; }
+        #toast-message {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        #toast-message.show { opacity: 1; transform: translateX(-50%) scale(1); }
+        .modal-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 900; }
+        .modal-mask.show { display: flex; }
+        .modal { background: #fff; border-radius: 22px; padding: 24px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+        .modal h2 { font-size: 1.2rem; margin-bottom: 18px; color: #0f172a; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 18px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label { font-size: 0.78rem; font-weight: 600; color: #334155; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 0.85rem; outline: none; }
+        .form-group input:focus, .form-group select:focus { border-color: #3b82f6; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .modal-actions button { padding: 10px 20px; border-radius: 40px; border: none; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+        .modal-actions .cancel { background: #e2e8f0; color: #334155; }
+        .modal-actions .save { background: #3b82f6; color: #fff; }
+        @media (max-width: 1024px) { .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; } .poster { height: 200px; } }
+        @media (max-width: 640px) { .cards-grid { grid-template-columns: 1fr; } .poster { height: 220px; } body { padding: 16px; } .form-grid { grid-template-columns: 1fr; } }
+        @media (min-width: 1600px) { .poster { height: 280px; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1 id="mainTitle">🎬 进度笔记</h1>
+    </div>
+    <div class="cards-grid" id="grid"></div>
+</div>
+
+<div id="toast-message">✨ 已保存</div>
+
+<div class="modal-mask" id="modalMask">
+    <div class="modal">
+        <h2 id="modalTitle">➕ 新增记录</h2>
+        <form id="editForm">
+            <input type="hidden" id="f_id">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>平台</label>
+                    <select id="f_platform">
+                        <option value="腾讯视频">腾讯视频</option>
+                        <option value="爱奇艺">爱奇艺</option>
+                        <option value="优酷">优酷</option>
+                        <option value="哔哩哔哩">哔哩哔哩</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>剧集名称 *</label>
+                    <input type="text" id="f_title" required placeholder="输入剧名">
+                </div>
+                <div class="form-group">
+                    <label>当前集数</label>
+                    <input type="number" id="f_current_ep" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label>总集数</label>
+                    <input type="number" id="f_total_ep" min="0" value="0">
+                </div>
+                <div class="form-group full">
+                    <label>封面图片 URL（竖版为佳）</label>
+                    <input type="text" id="f_cover" placeholder="https://...">
+                </div>
+                <div class="form-group full">
+                    <label>播放链接</label>
+                    <input type="text" id="f_link" placeholder="https://...">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="cancel" id="btnCancel">取消</button>
+                <button type="submit" class="save">💾 保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="application/json" id="seed-data">
+{
+    "records": [
+        {
+            "id": 1,
+            "platform": "腾讯视频",
+            "title": "斗罗大陆Ⅱ绝世唐门",
+            "current_ep": 159,
+            "total_ep": 1000,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc00200xf3rir61765800042239/0",
+            "link": "https://v.qq.com/x/cover/mzc00200xf3rir6/i0046sewh4r.html",
+            "update_date": "2026-05-12 04:11:03"
+        },
+        {
+            "id": 2,
+            "platform": "腾讯视频",
+            "title": "神印王座",
+            "current_ep": 208,
+            "total_ep": 208,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc002007j7p5hn1776850944831/0",
+            "link": "https://v.qq.com/x/cover/mzc002007j7p5hn/k0042sids9q.html",
+            "update_date": "2026-05-12 04:06:23"
+        },
+        {
+            "id": 3,
+            "platform": "腾讯视频",
+            "title": "凡人修仙传",
+            "current_ep": 176,
+            "total_ep": 500,
+            "cover": "https://img.alicdn.com/O1CN013FAopn2DbE01JqzAh_!!2211979668627-2-taojianghu_pic_upload.png",
+            "link": "",
+            "update_date": "2026-05-12 04:35:30"
+        },
+        {
+            "id": 4,
+            "platform": "腾讯视频",
+            "title": "吞噬星空",
+            "current_ep": 105,
+            "total_ep": 260,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/324olz7ilvo2j5f1754528590932/0",
+            "link": "https://v.qq.com/x/cover/324olz7ilvo2j5f/i00350r6rf4.html",
+            "update_date": "2026-05-12 04:40:45"
+        },
+        {
+            "id": 5,
+            "platform": "腾讯视频",
+            "title": "仙逆",
+            "current_ep": 172,
+            "total_ep": 500,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc00200aaogpgh1766914172519/0",
+            "link": "https://v.qq.com/x/cover/mzc00200aaogpgh/r0047gdjpw6.html",
+            "update_date": "2026-12-27 15:37:06"
+        },
+        {
+            "id": 6,
+            "platform": "腾讯视频",
+            "title": "完美世界",
+            "current_ep": 276,
+            "total_ep": 286,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mcv8hkc8zk8lnov1773122064031/0",
+            "link": "https://v.qq.com/x/cover/mcv8hkc8zk8lnov/x0036x5qqsr.html",
+            "update_date": "2026-07-03 15:09:22"
+        },
+        {
+            "id": 7,
+            "platform": "腾讯视频",
+            "title": "遮天",
+            "current_ep": 162,
+            "total_ep": 208,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc00200n53vkqc1775725736612/0",
+            "link": "https://v.qq.com/x/cover/mzc00200n53vkqc/v0046otbtmj.html",
+            "update_date": "2026-05-16 03:28:01"
+        },
+        {
+            "id": 8,
+            "platform": "腾讯视频",
+            "title": "武神主宰",
+            "current_ep": 285,
+            "total_ep": 720,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/7q544xyrava3vxf1754529632137/0",
+            "link": "https://v.qq.com/x/cover/7q544xyrava3vxf/p0033468jnx.html",
+            "update_date": "2026-05-12 05:04:24"
+        },
+        {
+            "id": 9,
+            "platform": "腾讯视频",
+            "title": "逆天至尊",
+            "current_ep": 133,
+            "total_ep": 580,
+            "cover": "https://puui.qpic.cn/vcover_vt_pic/0/mzc00200azkttu21691465661315/0",
+            "link": "https://v.qq.com/x/cover/mzc00200azkttu2/p0039i722ws.html",
+            "update_date": "2026-05-12 05:09:42"
+        },
+        {
+            "id": 10,
+            "platform": "腾讯视频",
+            "title": "炼气十万年",
+            "current_ep": 78,
+            "total_ep": 360,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc002006n62s111722876274238/0",
+            "link": "https://v.qq.com/x/cover/mzc002006n62s11/e0045s2g2eg.html",
+            "update_date": "2026-05-12 05:47:14"
+        },
+        {
+            "id": 11,
+            "platform": "腾讯视频",
+            "title": "无上神帝",
+            "current_ep": 196,
+            "total_ep": 632,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc00200ilydv1a1739245291540/0",
+            "link": "https://v.qq.com/x/cover/mzc00200ilydv1a/x0033pef1cg.html",
+            "update_date": "2026-05-12 18:47:02"
+        },
+        {
+            "id": 12,
+            "platform": "腾讯视频",
+            "title": "妖神记",
+            "current_ep": 432,
+            "total_ep": 432,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/yl6lapwmmx5ivew1754529469132/0",
+            "link": "https://v.qq.com/x/cover/yl6lapwmmx5ivew/m0501m4tc0q.html",
+            "update_date": "2026-05-12 04:07:35"
+        },
+        {
+            "id": 13,
+            "platform": "腾讯视频",
+            "title": "灵剑尊",
+            "current_ep": 375,
+            "total_ep": 660,
+            "cover": "https://puui.qpic.cn/vcover_vt_pic/0/2w2legt0g8z26al1691461288646/0",
+            "link": "https://v.qq.com/x/cover/2w2legt0g8z26al/u00296p6t50.html",
+            "update_date": "2026-08-24 22:19:17"
+        },
+        {
+            "id": 14,
+            "platform": "腾讯视频",
+            "title": "万界仙踪",
+            "current_ep": 190,
+            "total_ep": 464,
+            "cover": "http://puui.qpic.cn/vcover_vt_pic/0/5cuf8ahvxvm25871624273202279/0",
+            "link": "https://v.qq.com/x/cover/5cuf8ahvxvm2587/a060922tbc6.html",
+            "update_date": "2026-05-12 23:28:43"
+        },
+        {
+            "id": 15,
+            "platform": "腾讯视频",
+            "title": "绝世武魂",
+            "current_ep": 230,
+            "total_ep": 440,
+            "cover": "https://puui.qpic.cn/vcover_vt_pic/0/mzc00200no18bci1691465021774/0",
+            "link": "https://v.qq.com/x/cover/mzc00200no18bci/x0034cvvqvj.html",
+            "update_date": "2026-05-12 19:08:49"
+        },
+        {
+            "id": 16,
+            "platform": "腾讯视频",
+            "title": "万界独尊",
+            "current_ep": 133,
+            "total_ep": 498,
+            "cover": "https://vcover-vt-pic.puui.qpic.cn/vcover_vt_pic/0/mzc00200cu8uq8c1754529872824/0",
+            "link": "https://v.qq.com/x/cover/mzc00200cu8uq8c/s0036hj72rn.html",
+            "update_date": "2026-05-12 19:12:02"
+        },
+        {
+            "id": 17,
+            "platform": "腾讯视频",
+            "title": "万古神话",
+            "current_ep": 50,
+            "total_ep": 280,
+            "cover": "https://img.alicdn.com/O1CN01xHktvu2DbE01BgLBp_!!2211979668627-2-taojianghu_pic_upload.png",
+            "link": "",
+            "update_date": "2026-05-12 19:38:11"
+        },
+        {
+            "id": 18,
+            "platform": "腾讯视频",
+            "title": "仙武传",
+            "current_ep": 52,
+            "total_ep": 500,
+            "cover": "https://img.alicdn.com/O1CN01z5QnOv2DbE00wL8ET_!!2211979668627-2-taojianghu_pic_upload.png",
+            "link": "",
+            "update_date": "2026-05-12 19:39:38"
+        },
+        {
+            "id": 19,
+            "platform": "腾讯视频",
+            "title": "师兄啊师兄",
+            "current_ep": 135,
+            "total_ep": 500,
+            "cover": "https://img.alicdn.com/O1CN01n2YVky2DbE01j8Ygl_!!2211979668627-2-taojianghu_pic_upload.png",
+            "link": "",
+            "update_date": "2026-05-12 23:22:50"
+        },
+        {
+            "id": 20,
+            "platform": "腾讯视频",
+            "title": "名侦探柯南",
+            "current_ep": 100,
+            "total_ep": 10000,
+            "cover": "http://puui.qpic.cn/vcover_vt_pic/0/hzgtnf6tbvfekfv1555149409/0",
+            "link": "https://v.qq.com/x/cover/hzgtnf6tbvfekfv/g0014r3khdw.html",
+            "update_date": "2026-05-12 23:25:19"
+        },
+        {
+            "id": 21,
+            "platform": "腾讯视频",
+            "title": "牧神记",
+            "current_ep": 91,
+            "total_ep": 500,
+            "cover": "https://img.alicdn.com/O1CN015o2P1D2DbE0q5caxo_!!2211979668627-2-taojianghu_pic_upload.png",
+            "link": "https://www.bilibili.com/bangumi/play/ep1524250",
+            "update_date": "2026-07-14 18:49:58"
+        },
+        {
+            "id": 22,
+            "platform": "腾讯视频",
+            "title": "斗罗大陆",
+            "current_ep": 265,
+            "total_ep": 265,
+            "cover": "http://puui.qpic.cn/vcover_vt_pic/0/m441e3rjq9kwpsc1607693898908/0",
+            "link": "https://v.qq.com/x/cover/m441e3rjq9kwpsc/k4101tc95eb.html",
+            "update_date": "2026-07-14 16:03:05"
+        }
+    ]
+}
+</script>
+
+<script>
+<!--
+document.write(unescape("%3Cscript%3E%0A%20%20%20%20const%20GH%20%3D%20%7B%0A%20%20%20%20%20%20%20%20owner%3A%20%27hz810%27%2C%0A%20%20%20%20%20%20%20%20repo%3A%20%27URL%27%2C%0A%20%20%20%20%20%20%20%20branch%3A%20%27main%27%2C%0A%20%20%20%20%20%20%20%20path%3A%20%27progress/data.json%27%2C%0A%20%20%20%20%20%20%20%20token%3A%20%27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%27%0A%20%20%20%20%7D%3B%0A%0A%20%20%20%20const%20SEED%20%3D%20JSON.parse%28document.getElementById%28%27seed-data%27%29.textContent%29%3B%0A%20%20%20%20const%20grid%20%3D%20document.getElementById%28%27grid%27%29%3B%0A%20%20%20%20const%20modalMask%20%3D%20document.getElementById%28%27modalMask%27%29%3B%0A%20%20%20%20const%20editForm%20%3D%20document.getElementById%28%27editForm%27%29%3B%0A%0A%20%20%20%20let%20records%20%3D%20%5B%5D%3B%0A%20%20%20%20let%20syncing%20%3D%20false%3B%0A%20%20%20%20let%20pending%20%3D%20false%3B%0A%20%20%20%20let%20toastTimer%20%3D%20null%3B%0A%0A%20%20%20%20function%20esc%28s%29%20%7B%0A%20%20%20%20%20%20%20%20return%20String%28s%20%3D%3D%20null%20%3F%20%27%27%20%3A%20s%29%0A%20%20%20%20%20%20%20%20%20%20%20%20.replace%28/%26/g%2C%20%27%26amp%3B%27%29.replace%28/%3C/g%2C%20%27%26lt%3B%27%29.replace%28/%3E/g%2C%20%27%26gt%3B%27%29%0A%20%20%20%20%20%20%20%20%20%20%20%20.replace%28/%22/g%2C%20%27%26quot%3B%27%29.replace%28/%27/g%2C%20%27%26%2339%3B%27%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20function%20nowStr%28%29%20%7B%0A%20%20%20%20%20%20%20%20const%20d%20%3D%20new%20Date%28%29%3B%0A%20%20%20%20%20%20%20%20const%20p%20%3D%20n%20%3D%3E%20String%28n%29.padStart%282%2C%20%270%27%29%3B%0A%20%20%20%20%20%20%20%20return%20d.getFullYear%28%29%20+%20%27-%27%20+%20p%28d.getMonth%28%29%20+%201%29%20+%20%27-%27%20+%20p%28d.getDate%28%29%29%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%27%20%27%20+%20p%28d.getHours%28%29%29%20+%20%27%3A%27%20+%20p%28d.getMinutes%28%29%29%20+%20%27%3A%27%20+%20p%28d.getSeconds%28%29%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20function%20showToast%28text%29%20%7B%0A%20%20%20%20%20%20%20%20const%20toast%20%3D%20document.getElementById%28%27toast-message%27%29%3B%0A%20%20%20%20%20%20%20%20toast.textContent%20%3D%20text%3B%0A%20%20%20%20%20%20%20%20toast.classList.add%28%27show%27%29%3B%0A%20%20%20%20%20%20%20%20if%20%28toastTimer%29%20clearTimeout%28toastTimer%29%3B%0A%20%20%20%20%20%20%20%20toastTimer%20%3D%20setTimeout%28%28%29%20%3D%3E%20toast.classList.remove%28%27show%27%29%2C%201600%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20function%20isDone%28r%29%20%7B%20return%20Number%28r.total_ep%29%20%3E%200%20%26%26%20Number%28r.current_ep%29%20%3E%3D%20Number%28r.total_ep%29%3B%20%7D%0A%0A%20%20%20%20/*%20GitHub%20Contents%20API%20*/%0A%20%20%20%20function%20ghHeaders%28%29%20%7B%0A%20%20%20%20%20%20%20%20return%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%27Authorization%27%3A%20%27Bearer%20%27%20+%20GH.token%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%27Accept%27%3A%20%27application/vnd.github+json%27%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%27X-GitHub-Api-Version%27%3A%20%272022-11-28%27%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%27Content-Type%27%3A%20%27application/json%27%0A%20%20%20%20%20%20%20%20%7D%3B%0A%20%20%20%20%7D%0A%20%20%20%20function%20ghPath%28%29%20%7B%20return%20GH.path.split%28%27/%27%29.map%28encodeURIComponent%29.join%28%27/%27%29%3B%20%7D%0A%20%20%20%20function%20ghBase%28%29%20%7B%20return%20%27https%3A//api.github.com/repos/%27%20+%20GH.owner%20+%20%27/%27%20+%20GH.repo%20+%20%27/contents/%27%20+%20ghPath%28%29%3B%20%7D%0A%20%20%20%20function%20ghGetUrl%28%29%20%7B%20return%20ghBase%28%29%20+%20%27%3Fref%3D%27%20+%20encodeURIComponent%28GH.branch%29%3B%20%7D%0A%0A%20%20%20%20function%20utf8ToB64%28str%29%20%7B%0A%20%20%20%20%20%20%20%20const%20bytes%20%3D%20new%20TextEncoder%28%29.encode%28str%29%3B%0A%20%20%20%20%20%20%20%20let%20bin%20%3D%20%27%27%3B%0A%20%20%20%20%20%20%20%20for%20%28let%20i%20%3D%200%3B%20i%20%3C%20bytes.length%3B%20i++%29%20bin%20+%3D%20String.fromCharCode%28bytes%5Bi%5D%29%3B%0A%20%20%20%20%20%20%20%20return%20btoa%28bin%29%3B%0A%20%20%20%20%7D%0A%20%20%20%20function%20b64ToUtf8%28b64%29%20%7B%0A%20%20%20%20%20%20%20%20const%20bin%20%3D%20atob%28String%28b64%20%7C%7C%20%27%27%29.replace%28/%5Cs/g%2C%20%27%27%29%29%3B%0A%20%20%20%20%20%20%20%20const%20bytes%20%3D%20new%20Uint8Array%28bin.length%29%3B%0A%20%20%20%20%20%20%20%20for%20%28let%20i%20%3D%200%3B%20i%20%3C%20bin.length%3B%20i++%29%20bytes%5Bi%5D%20%3D%20bin.charCodeAt%28i%29%3B%0A%20%20%20%20%20%20%20%20return%20new%20TextDecoder%28%27utf-8%27%29.decode%28bytes%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20async%20function%20load%28%29%20%7B%0A%20%20%20%20%20%20%20%20try%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20res%20%3D%20await%20fetch%28ghGetUrl%28%29%2C%20%7B%20headers%3A%20ghHeaders%28%29%2C%20cache%3A%20%27no-store%27%20%7D%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20%28res.status%20%3D%3D%3D%20404%29%20%7B%20records%20%3D%20JSON.parse%28JSON.stringify%28SEED.records%29%29%3B%20render%28%29%3B%20return%3B%20%7D%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20%28%21res.ok%29%20throw%20new%20Error%28%27HTTP%20%27%20+%20res.status%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20file%20%3D%20await%20res.json%28%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20data%20%3D%20JSON.parse%28b64ToUtf8%28file.content%29%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20%28%21data%20%7C%7C%20%21Array.isArray%28data.records%29%29%20throw%20new%20Error%28%27%u6570%u636E%u683C%u5F0F%u9519%u8BEF%27%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20records%20%3D%20data.records%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20render%28%29%3B%0A%20%20%20%20%20%20%20%20%7D%20catch%20%28e%29%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20records%20%3D%20JSON.parse%28JSON.stringify%28SEED.records%29%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20render%28%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20showToast%28%27%u26A0%uFE0F%20%u8FDE%u63A5%u5931%u8D25%uFF1A%27%20+%20e.message%29%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%0A%20%20%20%20async%20function%20commit%28%29%20%7B%0A%20%20%20%20%20%20%20%20if%20%28syncing%29%20%7B%20pending%20%3D%20true%3B%20return%3B%20%7D%0A%20%20%20%20%20%20%20%20syncing%20%3D%20true%3B%0A%20%20%20%20%20%20%20%20try%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20let%20sha%20%3D%20%27%27%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20res%20%3D%20await%20fetch%28ghGetUrl%28%29%2C%20%7B%20headers%3A%20ghHeaders%28%29%2C%20cache%3A%20%27no-store%27%20%7D%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20%28res.ok%29%20sha%20%3D%20%28await%20res.json%28%29%29.sha%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20else%20if%20%28res.status%20%21%3D%3D%20404%29%20throw%20new%20Error%28%27HTTP%20%27%20+%20res.status%29%3B%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20body%20%3D%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20message%3A%20%27%u66F4%u65B0%u8FFD%u5267%u8FDB%u5EA6%20%27%20+%20nowStr%28%29%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20content%3A%20utf8ToB64%28JSON.stringify%28%7B%20records%20%7D%2C%20null%2C%204%29%29%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20branch%3A%20GH.branch%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20%28sha%29%20body.sha%20%3D%20sha%3B%0A%0A%20%20%20%20%20%20%20%20%20%20%20%20let%20put%20%3D%20await%20fetch%28ghBase%28%29%2C%20%7B%20method%3A%20%27PUT%27%2C%20headers%3A%20ghHeaders%28%29%2C%20body%3A%20JSON.stringify%28body%29%20%7D%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20%28put.status%20%3D%3D%3D%20409%29%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20const%20fresh%20%3D%20await%20%28await%20fetch%28ghGetUrl%28%29%2C%20%7B%20headers%3A%20ghHeaders%28%29%2C%20cache%3A%20%27no-store%27%20%7D%29%29.json%28%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20body.sha%20%3D%20fresh.sha%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20put%20%3D%20await%20fetch%28ghBase%28%29%2C%20%7B%20method%3A%20%27PUT%27%2C%20headers%3A%20ghHeaders%28%29%2C%20body%3A%20JSON.stringify%28body%29%20%7D%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20%28%21put.ok%29%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20let%20msg%20%3D%20%27%27%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20try%20%7B%20msg%20%3D%20%28await%20put.json%28%29%29.message%20%7C%7C%20%27%27%3B%20%7D%20catch%20%28e%29%20%7B%7D%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20throw%20new%20Error%28%27HTTP%20%27%20+%20put.status%20+%20%28msg%20%3F%20%27%20%27%20+%20msg%20%3A%20%27%27%29%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20%20%20%20%20showToast%28%27%u2728%20%u5DF2%u4FDD%u5B58%27%29%3B%0A%20%20%20%20%20%20%20%20%7D%20catch%20%28e%29%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20showToast%28%27%u274C%20%u4FDD%u5B58%u5931%u8D25%uFF1A%27%20+%20e.message%29%3B%0A%20%20%20%20%20%20%20%20%7D%20finally%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20syncing%20%3D%20false%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20%28pending%29%20%7B%20pending%20%3D%20false%3B%20commit%28%29%3B%20%7D%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%0A%20%20%20%20/*%20%u6392%u5E8F%uFF1A%u672A%u770B%u5B8C%u5728%u524D%u3001%u5DF2%u770B%u5B8C%u5728%u540E%uFF0C%u5404%u81EA%u4FDD%u6301%u6DFB%u52A0%u5012%u5E8F%20*/%0A%20%20%20%20function%20sortedRecords%28%29%20%7B%0A%20%20%20%20%20%20%20%20const%20rev%20%3D%20records.slice%28%29.reverse%28%29%3B%0A%20%20%20%20%20%20%20%20const%20unfinished%20%3D%20%5B%5D%3B%0A%20%20%20%20%20%20%20%20const%20finished%20%3D%20%5B%5D%3B%0A%20%20%20%20%20%20%20%20rev.forEach%28r%20%3D%3E%20%28isDone%28r%29%20%3F%20finished%20%3A%20unfinished%29.push%28r%29%29%3B%0A%20%20%20%20%20%20%20%20return%20unfinished.concat%28finished%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20function%20render%28%29%20%7B%0A%20%20%20%20%20%20%20%20grid.innerHTML%20%3D%20sortedRecords%28%29.map%28r%20%3D%3E%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20cur%20%3D%20Number%28r.current_ep%29%20%7C%7C%200%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20total%20%3D%20Number%28r.total_ep%29%20%7C%7C%200%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20progress%20%3D%20total%20%3E%200%20%3F%20Math.min%28100%2C%20Math.round%28cur%20/%20total%20*%20100%29%29%20%3A%200%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20done%20%3D%20isDone%28r%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20cover%20%3D%20String%28r.cover%20%7C%7C%20%27%27%29.trim%28%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20%27%3Cdiv%20class%3D%22movie-card%22%20data-id%3D%22%27%20+%20esc%28r.id%29%20+%20%27%22%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cdiv%20class%3D%22poster%22%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%28cover%20%3F%20%27%3Cimg%20src%3D%22%27%20+%20esc%28cover%29%20+%20%27%22%20alt%3D%22%27%20+%20esc%28r.title%29%20+%20%27%22%20onerror%3D%22this.style.display%3D%5C%27none%5C%27%22%3E%27%20%3A%20%27%27%29%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cdiv%20class%3D%22no-cover%22%3E%uD83C%uDFAC%3C/div%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3C/div%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cdiv%20class%3D%22card-actions%22%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cbutton%20type%3D%22button%22%20title%3D%22%u7F16%u8F91%22%20onclick%3D%22openEdit%28%27%20+%20esc%28r.id%29%20+%20%27%29%22%3E%u270F%uFE0F%3C/button%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cbutton%20type%3D%22button%22%20class%3D%22del%22%20title%3D%22%u5220%u9664%22%20onclick%3D%22removeRecord%28%27%20+%20esc%28r.id%29%20+%20%27%29%22%3E%uD83D%uDDD1%3C/button%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3C/div%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cdiv%20class%3D%22info%22%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cdiv%20class%3D%22title-row%22%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cdiv%20class%3D%22title-wrapper%22%20onclick%3D%22copyTitle%28%27%20+%20esc%28r.id%29%20+%20%27%2C%20event%29%22%3E%3Cspan%20class%3D%22title%22%3E%27%20+%20esc%28r.title%29%20+%20%27%3C/span%3E%3C/div%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%28done%20%3F%20%27%3Cspan%20class%3D%22badge-done%22%3E%u5DF2%u5B8C%u7ED3%3C/span%3E%27%20%3A%20%27%27%29%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3C/div%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cdiv%20class%3D%22progress-section%22%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cdiv%20class%3D%22progress-bar-bg%22%3E%3Cdiv%20class%3D%22progress-fill%27%20+%20%28done%20%3F%20%27%20done%27%20%3A%20%27%27%29%20+%20%27%22%20style%3D%22width%3A%27%20+%20progress%20+%20%27%25%3B%22%3E%3C/div%3E%3C/div%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cdiv%20class%3D%22ep-text%22%3E%3Cspan%3E%uD83D%uDCD6%20%u8FDB%u5EA6%3C/span%3E%3Cspan%3E%3Cstrong%3E%27%20+%20cur%20+%20%27%3C/strong%3E%20/%20%27%20+%20total%20+%20%27%3C/span%3E%3C/div%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3C/div%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cdiv%20class%3D%22update-row%22%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cinput%20type%3D%22number%22%20id%3D%22ep_%27%20+%20esc%28r.id%29%20+%20%27%22%20value%3D%22%27%20+%20cur%20+%20%27%22%20min%3D%220%22%20%27%20+%20%28total%20%3E%200%20%3F%20%27max%3D%22%27%20+%20total%20+%20%27%22%27%20%3A%20%27%27%29%20+%20%27%20placeholder%3D%22%u96C6%u6570%22%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3Cbutton%20type%3D%22button%22%20onclick%3D%22updateEpisode%28%27%20+%20esc%28r.id%29%20+%20%27%29%22%3E%u66F4%u65B0%3C/button%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3C/div%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%27%3C/div%3E%27%20+%0A%20%20%20%20%20%20%20%20%20%20%20%20%27%3C/div%3E%27%3B%0A%20%20%20%20%20%20%20%20%7D%29.join%28%27%27%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20async%20function%20copyTitle%28id%2C%20event%29%20%7B%0A%20%20%20%20%20%20%20%20if%20%28event%29%20event.stopPropagation%28%29%3B%0A%20%20%20%20%20%20%20%20const%20r%20%3D%20records.find%28x%20%3D%3E%20Number%28x.id%29%20%3D%3D%3D%20Number%28id%29%29%3B%0A%20%20%20%20%20%20%20%20const%20text%20%3D%20r%20%3F%20String%28r.title%29%20%3A%20%27%27%3B%0A%20%20%20%20%20%20%20%20try%20%7B%20await%20navigator.clipboard.writeText%28text%29%3B%20%7D%0A%20%20%20%20%20%20%20%20catch%20%28e%29%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20ta%20%3D%20document.createElement%28%27textarea%27%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20ta.value%20%3D%20text%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20document.body.appendChild%28ta%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20ta.select%28%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20document.execCommand%28%27copy%27%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20document.body.removeChild%28ta%29%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20showToast%28%27%u5DF2%u590D%u5236%uFF1A%u300C%27%20+%20%28text.length%20%3E%2024%20%3F%20text.slice%280%2C%2024%29%20+%20%27%u2026%27%20%3A%20text%29%20+%20%27%u300D%27%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20function%20updateEpisode%28id%29%20%7B%0A%20%20%20%20%20%20%20%20const%20r%20%3D%20records.find%28x%20%3D%3E%20Number%28x.id%29%20%3D%3D%3D%20Number%28id%29%29%3B%0A%20%20%20%20%20%20%20%20const%20input%20%3D%20document.getElementById%28%27ep_%27%20+%20id%29%3B%0A%20%20%20%20%20%20%20%20if%20%28%21r%20%7C%7C%20%21input%29%20return%3B%0A%20%20%20%20%20%20%20%20const%20val%20%3D%20parseInt%28input.value%2C%2010%29%3B%0A%20%20%20%20%20%20%20%20if%20%28isNaN%28val%29%20%7C%7C%20val%20%3C%200%29%20%7B%20showToast%28%27%u26A0%uFE0F%20%u8BF7%u8F93%u5165%u6709%u6548%u96C6%u6570%27%29%3B%20return%3B%20%7D%0A%20%20%20%20%20%20%20%20if%20%28Number%28r.total_ep%29%20%3E%200%20%26%26%20val%20%3E%20Number%28r.total_ep%29%29%20%7B%20showToast%28%27%u26A0%uFE0F%20%u4E0D%u80FD%u8D85%u8FC7%u603B%u96C6%u6570%20%27%20+%20r.total_ep%29%3B%20return%3B%20%7D%0A%20%20%20%20%20%20%20%20r.current_ep%20%3D%20val%3B%0A%20%20%20%20%20%20%20%20r.update_date%20%3D%20nowStr%28%29%3B%0A%20%20%20%20%20%20%20%20render%28%29%3B%0A%20%20%20%20%20%20%20%20commit%28%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20function%20openEdit%28id%29%20%7B%0A%20%20%20%20%20%20%20%20const%20r%20%3D%20records.find%28x%20%3D%3E%20Number%28x.id%29%20%3D%3D%3D%20Number%28id%29%29%3B%0A%20%20%20%20%20%20%20%20document.getElementById%28%27modalTitle%27%29.textContent%20%3D%20r%20%3F%20%27%u270F%uFE0F%20%u7F16%u8F91%u8BB0%u5F55%27%20%3A%20%27%u2795%20%u65B0%u589E%u8BB0%u5F55%27%3B%0A%20%20%20%20%20%20%20%20document.getElementById%28%27f_id%27%29.value%20%3D%20r%20%3F%20r.id%20%3A%20%27%27%3B%0A%20%20%20%20%20%20%20%20document.getElementById%28%27f_platform%27%29.value%20%3D%20r%20%3F%20%28r.platform%20%7C%7C%20%27%u817E%u8BAF%u89C6%u9891%27%29%20%3A%20%27%u817E%u8BAF%u89C6%u9891%27%3B%0A%20%20%20%20%20%20%20%20document.getElementById%28%27f_title%27%29.value%20%3D%20r%20%3F%20%28r.title%20%7C%7C%20%27%27%29%20%3A%20%27%27%3B%0A%20%20%20%20%20%20%20%20document.getElementById%28%27f_current_ep%27%29.value%20%3D%20r%20%3F%20%28r.current_ep%20%7C%7C%200%29%20%3A%200%3B%0A%20%20%20%20%20%20%20%20document.getElementById%28%27f_total_ep%27%29.value%20%3D%20r%20%3F%20%28r.total_ep%20%7C%7C%200%29%20%3A%200%3B%0A%20%20%20%20%20%20%20%20document.getElementById%28%27f_cover%27%29.value%20%3D%20r%20%3F%20%28r.cover%20%7C%7C%20%27%27%29%20%3A%20%27%27%3B%0A%20%20%20%20%20%20%20%20document.getElementById%28%27f_link%27%29.value%20%3D%20r%20%3F%20%28r.link%20%7C%7C%20%27%27%29%20%3A%20%27%27%3B%0A%20%20%20%20%20%20%20%20modalMask.classList.add%28%27show%27%29%3B%0A%20%20%20%20%20%20%20%20document.getElementById%28%27f_title%27%29.focus%28%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20function%20closeEdit%28%29%20%7B%20modalMask.classList.remove%28%27show%27%29%3B%20%7D%0A%0A%20%20%20%20function%20removeRecord%28id%29%20%7B%0A%20%20%20%20%20%20%20%20const%20r%20%3D%20records.find%28x%20%3D%3E%20Number%28x.id%29%20%3D%3D%3D%20Number%28id%29%29%3B%0A%20%20%20%20%20%20%20%20if%20%28%21r%20%7C%7C%20%21confirm%28%27%u786E%u8BA4%u5220%u9664%u300C%27%20+%20r.title%20+%20%27%u300D%uFF1F%27%29%29%20return%3B%0A%20%20%20%20%20%20%20%20records%20%3D%20records.filter%28x%20%3D%3E%20Number%28x.id%29%20%21%3D%3D%20Number%28id%29%29%3B%0A%20%20%20%20%20%20%20%20render%28%29%3B%0A%20%20%20%20%20%20%20%20commit%28%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20editForm.addEventListener%28%27submit%27%2C%20e%20%3D%3E%20%7B%0A%20%20%20%20%20%20%20%20e.preventDefault%28%29%3B%0A%20%20%20%20%20%20%20%20const%20title%20%3D%20document.getElementById%28%27f_title%27%29.value.trim%28%29%3B%0A%20%20%20%20%20%20%20%20if%20%28%21title%29%20return%3B%0A%20%20%20%20%20%20%20%20const%20item%20%3D%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20platform%3A%20document.getElementById%28%27f_platform%27%29.value%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20title%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20current_ep%3A%20parseInt%28document.getElementById%28%27f_current_ep%27%29.value%2C%2010%29%20%7C%7C%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20total_ep%3A%20parseInt%28document.getElementById%28%27f_total_ep%27%29.value%2C%2010%29%20%7C%7C%200%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20cover%3A%20document.getElementById%28%27f_cover%27%29.value.trim%28%29%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20link%3A%20document.getElementById%28%27f_link%27%29.value.trim%28%29%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20update_date%3A%20nowStr%28%29%0A%20%20%20%20%20%20%20%20%7D%3B%0A%20%20%20%20%20%20%20%20const%20id%20%3D%20document.getElementById%28%27f_id%27%29.value%3B%0A%20%20%20%20%20%20%20%20if%20%28id%29%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20idx%20%3D%20records.findIndex%28x%20%3D%3E%20Number%28x.id%29%20%3D%3D%3D%20Number%28id%29%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20if%20%28idx%20%3E%3D%200%29%20records%5Bidx%5D%20%3D%20Object.assign%28%7B%20id%3A%20Number%28id%29%20%7D%2C%20item%29%3B%0A%20%20%20%20%20%20%20%20%7D%20else%20%7B%0A%20%20%20%20%20%20%20%20%20%20%20%20const%20maxId%20%3D%20records.reduce%28%28m%2C%20x%29%20%3D%3E%20Math.max%28m%2C%20Number%28x.id%29%20%7C%7C%200%29%2C%200%29%3B%0A%20%20%20%20%20%20%20%20%20%20%20%20records.push%28Object.assign%28%7B%20id%3A%20maxId%20+%201%20%7D%2C%20item%29%29%3B%0A%20%20%20%20%20%20%20%20%7D%0A%20%20%20%20%20%20%20%20render%28%29%3B%0A%20%20%20%20%20%20%20%20closeEdit%28%29%3B%0A%20%20%20%20%20%20%20%20commit%28%29%3B%0A%20%20%20%20%7D%29%3B%0A%0A%20%20%20%20document.getElementById%28%27mainTitle%27%29.addEventListener%28%27click%27%2C%20%28%29%20%3D%3E%20openEdit%280%29%29%3B%0A%20%20%20%20document.getElementById%28%27btnCancel%27%29.addEventListener%28%27click%27%2C%20closeEdit%29%3B%0A%20%20%20%20modalMask.addEventListener%28%27click%27%2C%20e%20%3D%3E%20%7B%20if%20%28e.target%20%3D%3D%3D%20modalMask%29%20closeEdit%28%29%3B%20%7D%29%3B%0A%20%20%20%20document.addEventListener%28%27keydown%27%2C%20e%20%3D%3E%20%7B%20if%20%28e.key%20%3D%3D%3D%20%27Escape%27%29%20closeEdit%28%29%3B%20%7D%29%3B%0A%0A%20%20%20%20load%28%29%3B%0A%3C/script%3E"));
+//-->
+</script>
+</body>
+</html>
